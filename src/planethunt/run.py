@@ -22,12 +22,33 @@ STATUS = Path("data/processed/run_status.json")
 FAILED = Path("data/processed/failed.csv")
 
 
+KEEP_LC_PER_BAND = 300  # keep this many light curves unconditionally, for injection tests
+
+
+def interesting(res: dict) -> bool:
+    """Could vetting need this star's light curve? (looser than the vetting thresholds)"""
+    if any(e.get("snr", 0) >= 8.0 for e in res.get("singles", [])):
+        return True
+    b = res.get("bls") or {}
+    return b.get("sde", 0) >= 7.5 and b.get("snr", 0) >= 8.0
+
+
+def prune(tic: int, res: dict) -> None:
+    """Disk is limited: drop the compact light curve unless vetting or injections may need it."""
+    if interesting(res) or tic % 100 < 2:  # ~2% kept at random for injection tests
+        return
+    p = lightcurves.LC_DIR / f"{tic}.npz"
+    if p.exists():
+        p.unlink()
+
+
 def work(tic: int, sectors: str, rad: float = float("nan"), mass: float = float("nan")) -> tuple[int, str]:
     try:
         secs = [int(s) for s in str(sectors).split(",")]
         if lightcurves.fetch(tic, secs) is None:
             return tic, "no data"
-        search.search(tic, rad=rad, mass=mass)
+        res = search.search(tic, rad=rad, mass=mass)
+        prune(tic, res)
         return tic, "ok"
     except Exception as e:  # noqa: BLE001
         return tic, f"error: {e!r} {traceback.format_exc(limit=2)[-300:]}"
