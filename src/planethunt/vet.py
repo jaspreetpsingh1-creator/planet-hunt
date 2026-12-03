@@ -110,8 +110,14 @@ def lc_checks(row, lc, flat_cache={}):
         flat_cache.clear()
         t = lc["t"].astype(float)
         flat, edge = search.detrend(t, lc["f"].astype(float))
-        flat_cache[tic] = (t, flat, edge)
-    t, flat, edge = flat_cache[tic]
+        cen = {}
+        for col in ("c1", "c2"):
+            cv = lc[col].astype(float)
+            off = np.nanmedian(cv) + 1000.0  # keep the ratio detrend well away from zero
+            ct, _ = search.detrend(t, cv + off)
+            cen[col] = (ct - 1) * off  # centroid with slow drifts and sector offsets removed (px)
+        flat_cache[tic] = (t, flat, edge, cen)
+    t, flat, edge, cen = flat_cache[tic]
     dur = row["dur_h"] / 24
     if row["kind"] == "periodic":
         P, t0 = row["period"], row["t0"]
@@ -146,6 +152,15 @@ def lc_checks(row, lc, flat_cache={}):
         if len(lc["dumps"]) and np.min(np.abs(lc["dumps"] - ep)) < dur / 2 + 0.05:
             n_dump += 1
     out["n_transits_seen"] = len(depths)
+    if row["kind"] == "single":
+        # local variability: scatter of duration-long bins within +-2 d, excluding the dip itself
+        ok = np.isfinite(flat) & ~edge
+        w = ok & (np.abs(t - row["t0"]) < 2.0) & (np.abs(t - row["t0"]) > dur)
+        if w.sum() > 30:
+            b = np.floor((t[w] - row["t0"]) / dur)
+            meds = np.array([np.median(flat[w][b == k]) for k in np.unique(b) if (b == k).sum() >= 3])
+            if len(meds) >= 6:
+                out["local_var"] = float(1.4826 * np.median(np.abs(meds - np.median(meds))))
     if row["kind"] == "periodic":
         # out-of-transit flatness of the fold: a transit is a box, variability is a wave
         ph = ((t - row["t0"]) / row["period"] + 0.5) % 1 - 0.5
@@ -194,10 +209,11 @@ def lc_checks(row, lc, flat_cache={}):
     depth = float(np.nanmedian(d))
     sh = []
     for col in ("c1", "c2"):
-        c = lc[col].astype(float)
-        ci, co = c[in_m], c[oot_m]
-        err = np.sqrt(np.nanvar(co) / max(in_m.sum(), 1) + np.nanvar(co) / max(oot_m.sum(), 1))
-        sh.append(((np.nanmean(ci) - np.nanmean(co)), err))
+        c = cen[col]
+        ci, co = c[in_m & np.isfinite(c)], c[oot_m & np.isfinite(c)]
+        rs = search.robust_std(co)
+        err = rs * np.sqrt(1 / max(len(ci), 1) + 1 / max(len(co), 1))
+        sh.append(((np.nanmean(ci) - np.nanmedian(co)), err))
     dx, ex = sh[0]
     dy, ey = sh[1]
     sig = np.hypot(dx / ex if ex > 0 else 0, dy / ey if ey > 0 else 0)
@@ -257,8 +273,8 @@ def main(argv=None):
         f = []
         if r.get("rp_re", 0) > MAX_RP_RE:
             f.append("too big for a planet (EB?)")
-        if r.get("cen_shift_sigma", 0) > 4 and r.get("cen_offset_px", 0) > 0.5:
-            f.append("centroid shift")
+        if r.get("cen_shift_sigma", 0) > 5 and r.get("cen_offset_px", 0) > 0.5:
+            f.append("centroid shift: dip likely from a star ~%.0f\" away" % (21 * r["cen_offset_px"]))
         if abs(r.get("bkg_jump_sigma", 0) or 0) > 5:
             f.append("background jump")
         if r.get("n_in_lc", 0) < 4:
@@ -294,6 +310,9 @@ def main(argv=None):
         else:
             if r.get("implied_period_d", 99) < 2:
                 f.append("too short for a long-period transit of this star")
+            lv = r.get("local_var", np.nan)
+            if pd.notna(lv) and lv > 0 and r["depth"] < 4 * lv:
+                f.append("dip no deeper than nearby variability")
             if r.get("n_strong_dips_star", 0) >= 4:
                 f.append("many dips on this star (systematics or variability)")
             if r.get("n_other_stars_same_time", 0) >= 3:
@@ -305,7 +324,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")
