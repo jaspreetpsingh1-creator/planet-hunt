@@ -1,4 +1,9 @@
 tic,verdict,note
-219875126,blend: uncatalogued EB nearby,"Dip comes from TIC 219875130 (54"" away), an eclipsing binary with P=46.35 d not in any catalog checked. See investigations.md"
+219875126,blend: uncatalogued EB nearby,"Dip comes from TIC 219875130 (54"" away): eclipsing binary, P=46.35 d, not in any catalog checked"
 348839628,blend of a known nearby signal,"Light from CTOI 348842168.01 (94"" away, same 13.92 d period)"
-229738794,blend: uncatalogued EB nearby,"Dip comes from TIC 229738803 (52"" away), 1.2% eclipses at P=6.809 d, ~5% undiluted, not in any catalog checked. See investigations.md"
+229738794,blend: uncatalogued EB nearby,"Dip comes from TIC 229738803 (52"" away): 1.2% eclipses (~5% undiluted) at P=6.809 d, not in any catalog checked"
+229477721,rejected by hand: moving object,"Brightening then dip with a large centroid swing: an asteroid crossing the pixels"
+229411303,rejected by hand: doubtful dip,"Lopsided 9 h V-shaped dip that starts as the background rises; no second event"
+350861890,,"Strongest candidate. Stacked difference imaging over 42 sectors puts the dip on the target (within ~4""); nearby Gaia stars excluded at ~6 sigma. Duration fits the star. Not in ExoFOP, VSX, Gaia variables, DIAmante or Olmschenk+2021"
+229688275,,"Weaker candidate: seen in 5 of 7 observing blocks; too faint for difference imaging, so a blend is not ruled out. Not in ExoFOP or other catalogs checked"
+237208720,likely blend: faint star nearby,"Stacked difference imaging puts the dip ~22"" SW, on TIC 1884532854 (G=17.6, 27"" away; would need an ~11% eclipse). No dip seen at the target in TESSCut photometry; 14 sigma centroid shift"

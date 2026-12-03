@@ -60,7 +60,7 @@ def main(argv=None):
                    run_updated=run.get("updated"), report_updated=now)
     (OUT / "run.json").write_text(json.dumps([run_row]))
     keep = ["tic", "kind", "novelty", "snr", "period", "t0", "dur_h", "depth", "rp_re", "Tmag", "Teff", "rad",
-            "nsec", "known_nearby", "vsx", "simbad", "blend_possible", "plot_url"]
+            "nsec", "known_nearby", "hand_check", "vsx", "simbad", "blend_possible", "plot_url"]
     if len(passed):
         p = passed.copy()
         p["depth"] = (p["depth"] * 1e6).round(0)

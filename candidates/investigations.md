@@ -61,3 +61,51 @@ None of these is a planet candidate on the searched star. Dates are UTC.
 - **Catalogs:** no TOI, CTOI, planet, TESS EB, VSX, Gaia DR3 EB or Gaia variability entry within 10-60".
 - **Verdict:** not a planet on TIC 229738794. **Uncatalogued eclipsing signal on TIC 229738803**,
   most likely an EB.
+
+## Stacked difference imaging (`scripts/diffstack.py`)
+
+For shallow signals (< 1000 ppm) single-sector difference images are too noisy. `diffstack.py` puts every
+sector's in-minus-out-of-transit image on a common sky grid (6" bins, 12" kernel) so the field rotation
+between sectors pins down where the dimming is. Checked on TIC 229738794: peak at +36", -36", on the
+known source TIC 229738803. Uncertainty is estimated from random halves of the sectors.
+
+## TIC 350861890: candidate, not found in any catalog (2026-12-03)
+
+- Tmag 11.6, Teff 5280 K, 0.82 Rsun, 0.91 Msun, 199 pc, near the south ecliptic pole (31 SPOC sectors,
+  42 TESSCut sectors).
+- **Signal:** P = 16.56986 d, T0 = BTJD 1336.315, depth 632 ppm, duration 4.05 h, S/N 17.0,
+  37 transits in 4 of 4 observing blocks. Rp ~ 2.2 Earth radii.
+- Box-shaped; odd and even depths agree; no secondary at phase 0.5. The expected duration of a central
+  transit for this star at this period is 3.9 h, matching the 4.05 h observed.
+- **Location:** SPOC centroid shift 0.9 sigma (0.03 px). Stacked difference imaging peaks on the target;
+  the centroid is (+3.5", -6.2") with about 4" scatter between random halves of the sectors. The two
+  Gaia neighbours that could make the dip (G = 15.7 at 19" needing a 1.9% eclipse; G = 17.9 at 17" needing
+  15%) are ~24" from the measured position and excluded. A source within a few arcsec (unresolved
+  companion) cannot be excluded with TESS alone.
+- **Prior work:** nothing on ExoFOP (no TOI/CTOI, no follow-up); not in TOI, CTOI, confirmed planets,
+  TESS EBs, VSX, Gaia DR3 variability or EB catalogs, DIAmante (Montalto+ 2020) or Olmschenk+ 2021.
+  SIMBAD was unreachable.
+- **Status:** strongest candidate so far. Next steps would be a CTOI submission on ExoFOP after a careful
+  look, then high-resolution imaging and radial velocities by others.
+
+## TIC 229688275: weaker candidate (2026-12-03)
+
+- Tmag 12.4, 0.67 Rsun. P = 17.3135 d, 825 ppm, 4.05 h, S/N 12.9, 38 transits; significant in 5 of 7
+  blocks. Odd = even, no secondary. SPOC centroid shift 3.7 sigma (0.13 px).
+- Too faint for stacked difference imaging to see the dip, so its location is unconfirmed.
+- Not on ExoFOP or in any catalog checked.
+
+## TIC 237208720: likely blend (2026-12-03)
+
+- P = 17.608 d, 697 ppm, 2.3 Earth radii if on target; looked clean in the SPOC fold.
+- SPOC centroid shift 14 sigma (0.45 px). Stacked difference imaging peaks ~22" SW of the target in the
+  full stack and in 4 of 6 half-samples, near TIC 1884532854 (G = 17.6, 27" away), which would need an
+  ~11% eclipse. TESSCut photometry at the target shows no dip (-67 +- 57 ppm); at TIC 1884532854 it
+  shows 880 +- 114 ppm.
+- **Verdict:** likely a blend from TIC 1884532854.
+
+## TIC 229477721 and TIC 229411303 (2026-12-03)
+
+- 229477721: brightening followed by a dip with a 0.1 px centroid swing: a moving object (asteroid).
+  Vetting now flags single dips with a brightening larger than the dip within 1 day.
+- 229411303: 9 h lopsided V-shaped dip starting as the background rises. Doubtful, rejected by hand.

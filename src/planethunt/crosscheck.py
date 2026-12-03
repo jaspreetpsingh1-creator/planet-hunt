@@ -175,8 +175,10 @@ def main(argv=None):
     if rows:
         add = pd.DataFrame.from_dict(rows, orient="index")
         cand = cand.drop(columns=[c for c in add.columns if c in cand], errors="ignore").join(add)
-        man = dict(zip(*pd.read_csv(MANUAL)[["tic", "verdict"]].T.values)) if MANUAL.exists() else {}
-        man = {int(k): v for k, v in man.items()}
+        mv = pd.read_csv(MANUAL) if MANUAL.exists() else pd.DataFrame(columns=["tic", "verdict", "note"])
+        man = {int(k): v for k, v in zip(mv["tic"], mv["verdict"]) if isinstance(v, str) and v}
+        notes = {int(k): v for k, v in zip(mv["tic"], mv["note"]) if isinstance(v, str)}
+        cand["hand_check"] = [notes.get(int(t), "") for t in cand["tic"]]
         cand["novelty"] = [verdict(r, man) if r["vet_status"] == "pass" else "" for _, r in cand.iterrows()]
     else:
         cand["novelty"] = ""
