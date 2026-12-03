@@ -47,10 +47,10 @@ def known_objects():
     eb = catalogs.load("tess_ebs")
     out = []
     for name, df, ra, dec, label in [
-        ("TOI", toi, "RA", "Dec", lambda r: f"TOI-{r['TOI']} ({r['TFOPWG Disposition'] if pd.notna(r['TFOPWG Disposition']) else r['TESS Disposition']})"),
-        ("CTOI", ctoi, "RA", "Dec", lambda r: f"CTOI {r['CTOI']}"),
-        ("planet", ps, "ra", "dec", lambda r: f"{r['pl_name']}"),
-        ("EB", eb, "RAJ2000", "DEJ2000", lambda r: f"TESS EB TIC {int(r['TIC'])} P={r['Per']:.4g} d"),
+        ("TOI", toi.assign(_P=toi["Period (days)"]), "RA", "Dec", lambda r: f"TOI-{r['TOI']} ({r['TFOPWG Disposition'] if pd.notna(r['TFOPWG Disposition']) else r['TESS Disposition']})"),
+        ("CTOI", ctoi.assign(_P=ctoi["Period (days)"]), "RA", "Dec", lambda r: f"CTOI {r['CTOI']}"),
+        ("planet", ps.assign(_P=ps["pl_orbper"]), "ra", "dec", lambda r: f"{r['pl_name']}"),
+        ("EB", eb.assign(_P=eb["Per"]), "RAJ2000", "DEJ2000", lambda r: f"TESS EB TIC {int(r['TIC'])} P={r['Per']:.4g} d"),
     ]:
         c = _coords(df, ra, dec)
         ok = np.isfinite(c.ra.deg)
@@ -93,6 +93,17 @@ def check(row, known):
         for i in np.where(sep < 150)[0]:
             near.append(f"{label(df.iloc[i])} at {sep[i]:.0f}\"")
     res["known_nearby"] = "; ".join(near)
+    # same period (or 2x / 0.5x) as a known object within 3.5' -> almost certainly a blend
+    same = []
+    P = row.get("period")
+    if pd.notna(P) and P > 0:
+        for name, cc, df, label in known:
+            sep = c.separation(cc).arcsec
+            for i in np.where(sep < 210)[0]:
+                kp = pd.to_numeric(df.iloc[i].get("_P"), errors="coerce")
+                if pd.notna(kp) and kp > 0 and min(abs(P / kp - m) for m in (0.5, 1, 2)) < 0.01:
+                    same.append(f"{label(df.iloc[i])} at {sep[i]:.0f}\" has the same period")
+    res["same_period_known"] = "; ".join(same)
     vsx = vizier("B/vsx/vsx", c, 120, ("Name", "Type", "Period", "RAJ2000", "DEJ2000"))
     if vsx is None:
         res["vsx"] = "query failed"
@@ -136,6 +147,8 @@ def check(row, known):
 
 
 def verdict(r):
+    if r.get("same_period_known"):
+        return "blend of a known nearby signal"
     if r.get("known_nearby"):
         on_target = [s for s in str(r["known_nearby"]).split("; ") if s and int(s.rsplit(" at ", 1)[1].rstrip('"')) < 21]
         return "known (on target)" if on_target else "known object nearby"

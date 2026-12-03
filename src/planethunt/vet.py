@@ -157,6 +157,21 @@ def lc_checks(row, lc, flat_cache={}):
             idx = np.digitize(x[w], bins)
             ks = [k for k in np.unique(idx) if (idx == k).sum() >= 10]
             med = np.array([np.median(flat[w][idx == k]) for k in ks])
+            # per observing block: is the transit seen at this period in each block on its own?
+            ok2 = np.isfinite(flat) & ~edge
+            n_sig = n_blk = 0
+            for blk in search.segments(t, gap=30.0):
+                bm = np.zeros(len(t), bool)
+                bm[blk] = True
+                i_ = bm & ok2 & (np.abs(x) < dur / 2)
+                o_ = bm & ok2 & (np.abs(x) > dur) & (np.abs(x) < 3 * dur)
+                if i_.sum() >= 3 and o_.sum() >= 10:
+                    n_blk += 1
+                    d_ = np.median(flat[o_]) - np.mean(flat[i_])
+                    e_ = 1.4826 * np.median(np.abs(flat[o_] - np.median(flat[o_]))) / np.sqrt(i_.sum())
+                    n_sig += bool(e_ > 0 and d_ / e_ >= 3)
+            out["blocks_with_data"] = n_blk
+            out["blocks_3sigma"] = n_sig
             if len(med) >= 4:
                 nmin = min((idx == k).sum() for k in ks)
                 noise = 1.253 * search.robust_std(flat[w]) / np.sqrt(nmin)
@@ -268,8 +283,8 @@ def main(argv=None):
             if (pd.notna(r.get("oot_amp", np.nan)) and r["oot_amp"] > 0.4 * r["depth"]
                     and r.get("oot_amp_sigma", 0) > 6):
                 f.append("folded light curve is a wave, not a box (variability)")
-            if r.get("n_blocks", 0) >= 3 and r.get("n_blocks_detected", 0) < 2:
-                f.append("found in only one observing block")
+            if r.get("blocks_with_data", 0) >= 2 and r.get("blocks_3sigma", 0) < 2:
+                f.append("not seen in 2+ observing blocks on its own")
             if r.get("max_single_frac", 0) > 0.5:
                 f.append("one transit dominates")
             dexp = 24 * r["period"] / np.pi / ((G * (r["mass"] if r["mass"] > 0 else 1) * MSUN * (r["period"] * 86400) ** 2
@@ -290,7 +305,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")
