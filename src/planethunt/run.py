@@ -1,0 +1,86 @@
+"""Fetch + search targets in priority order, in parallel, resumable.
+
+Run: python -m planethunt.run [--max N] [--workers 4] [--hours H]
+Progress: data/processed/run_status.json; per-star results in data/processed/search/.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+import traceback
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+import pandas as pd
+
+from . import lightcurves, search
+
+TARGETS = Path("data/processed/targets.csv")
+STATUS = Path("data/processed/run_status.json")
+FAILED = Path("data/processed/failed.csv")
+
+
+def work(tic: int, sectors: str) -> tuple[int, str]:
+    try:
+        secs = [int(s) for s in str(sectors).split(",")]
+        if lightcurves.fetch(tic, secs) is None:
+            return tic, "no data"
+        search.search(tic)
+        return tic, "ok"
+    except Exception as e:  # noqa: BLE001
+        return tic, f"error: {e!r} {traceback.format_exc(limit=2)[-300:]}"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--max", type=int, default=None)
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--hours", type=float, default=None)
+    a = ap.parse_args(argv)
+    tg = pd.read_csv(TARGETS)
+    if a.max:
+        tg = tg.head(a.max)
+    done = {int(p.stem) for p in search.OUT_DIR.glob("*.json")} if search.OUT_DIR.exists() else set()
+    failed = set(pd.read_csv(FAILED)["tic"]) if FAILED.exists() else set()
+    todo = tg[~tg["tic"].isin(done | failed)]
+    print(f"targets {len(tg)}, done {len(done)}, failed {len(failed)}, todo {len(todo)}", flush=True)
+    t0 = time.time()
+    n_ok = n_fail = 0
+    fails = []
+    stop = t0 + a.hours * 3600 if a.hours else None
+    with ProcessPoolExecutor(a.workers) as ex:
+        it = iter(todo[["tic", "sectors"]].itertuples(index=False))
+        running = set()
+        for _ in range(a.workers * 2):
+            r = next(it, None)
+            if r is not None:
+                running.add(ex.submit(work, int(r.tic), r.sectors))
+        while running:
+            fut = next(as_completed(running))
+            running.remove(fut)
+            tic, st = fut.result()
+            if st == "ok":
+                n_ok += 1
+            else:
+                n_fail += 1
+                fails.append({"tic": tic, "reason": st[:300]})
+                pd.DataFrame(fails).to_csv(FAILED, mode="a", header=not FAILED.exists(), index=False)
+                fails = []
+            if not stop or time.time() < stop:
+                r = next(it, None)
+                if r is not None:
+                    running.add(ex.submit(work, int(r.tic), r.sectors))
+            el = time.time() - t0
+            STATUS.write_text(json.dumps(dict(
+                targets=len(tg), searched=len(done) + n_ok, failed=len(failed) + n_fail,
+                rate_per_hour=round(3600 * (n_ok + n_fail) / max(el, 1), 1),
+                updated=time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()))))
+            if (n_ok + n_fail) % 25 == 0:
+                print(STATUS.read_text(), flush=True)
+    print("finished", STATUS.read_text(), flush=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

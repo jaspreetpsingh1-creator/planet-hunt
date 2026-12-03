@@ -1,0 +1,253 @@
+"""Turn per-star search results into vetted candidates.
+
+Stage A (population): collect single events and BLS peaks from every searched
+star; flag epochs where many stars dip at once (spacecraft systematics) and BLS
+periods shared by many stars.
+Stage B (per signal, from the light curve): centroid shift, background jump,
+momentum-dump proximity, odd/even and secondary checks, individual-transit
+consistency, planet radius from TIC stellar radius.
+
+Run: python -m planethunt.vet
+Writes data/processed/signals.csv and candidates/candidates.csv
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import poisson
+
+from . import lightcurves, search
+
+TARGETS = Path("data/processed/targets.csv")
+SIGNALS = Path("data/processed/signals.csv")
+CANDS = Path("candidates/candidates.csv")
+RSUN_RE = 109.2
+G = 6.674e-11
+MSUN, RSUN = 1.989e30, 6.957e8
+
+# thresholds
+SINGLE_SNR = 9.0
+BLS_SDE = 9.0
+BLS_SNR = 10.0
+MAX_RP_RE = 25.0
+
+
+def collect():
+    rows_s, rows_b = [], []
+    for p in search.OUT_DIR.glob("*.json"):
+        r = json.loads(p.read_text())
+        for e in r.get("singles", []):
+            rows_s.append(dict(tic=r["tic"], kind="single", **e, cdpp_1h_ppm=r["cdpp_1h_ppm"],
+                               n_sectors=r["n_sectors"], baseline_d=r["baseline_d"]))
+        b = r.get("bls")
+        if b:
+            rows_b.append(dict(tic=r["tic"], kind="periodic", **b, cdpp_1h_ppm=r["cdpp_1h_ppm"],
+                               n_sectors=r["n_sectors"], baseline_d=r["baseline_d"]))
+    return pd.DataFrame(rows_s), pd.DataFrame(rows_b)
+
+
+def epoch_crowding(s: pd.DataFrame, win=0.15, ref=10.0):
+    """For each single event, how many other stars dip within +-win d, vs a local Poisson rate."""
+    if s.empty:
+        return s
+    t = np.sort(s["t0"].values)
+    tic_at = s.sort_values("t0")["tic"].values
+    n_near = np.empty(len(s), int)
+    p_val = np.empty(len(s))
+    for i, (t0, tic) in enumerate(zip(s["t0"].values, s["tic"].values)):
+        lo, hi = np.searchsorted(t, [t0 - win, t0 + win])
+        n = len(set(tic_at[lo:hi]) - {tic})
+        rlo, rhi = np.searchsorted(t, [t0 - ref, t0 + ref])
+        rate = max((rhi - rlo - 1), 1) / (2 * ref) * (2 * win)
+        n_near[i] = n
+        p_val[i] = poisson.sf(n - 1, rate) if n > 0 else 1.0
+    s = s.copy()
+    s["n_other_stars_same_time"] = n_near
+    s["p_crowd"] = p_val
+    s["systematic_epoch"] = (p_val < 1e-3) & (n_near >= 3)
+    return s
+
+
+def period_crowding(b: pd.DataFrame, tol=0.003):
+    if b.empty:
+        return b
+    lp = np.log(b["period"].values)
+    n = np.array([np.sum(np.abs(lp - x) < tol) - 1 for x in lp])
+    b = b.copy()
+    b["n_stars_same_period"] = n
+    b["systematic_period"] = n >= max(3, 0.005 * len(b))
+    return b
+
+
+def implied_period_d(dur_h, rad, mass):
+    D = dur_h * 3600
+    mass = np.where(np.isfinite(mass) & (mass > 0), mass, rad)
+    R, M = rad * RSUN, mass * MSUN
+    return D ** 3 * np.pi * G * M / (4 * R ** 3) / 86400
+
+
+def lc_checks(row, lc, flat_cache={}):
+    """Centroid, background, dump and per-transit checks around a signal."""
+    tic = int(row["tic"])
+    if tic not in flat_cache:
+        flat_cache.clear()
+        t = lc["t"].astype(float)
+        flat, edge = search.detrend(t, lc["f"].astype(float))
+        flat_cache[tic] = (t, flat, edge)
+    t, flat, edge = flat_cache[tic]
+    dur = row["dur_h"] / 24
+    if row["kind"] == "periodic":
+        P, t0 = row["period"], row["t0"]
+        n0, n1 = np.floor((t.min() - t0) / P), np.ceil((t.max() - t0) / P)
+        epochs = t0 + P * np.arange(n0, n1 + 1)
+    else:
+        epochs = np.array([row["t0"]])
+    out = dict(cen_shift_sigma=np.nan, cen_offset_px=np.nan, bkg_jump_sigma=np.nan, near_dump=False,
+               near_edge=False, n_transits_seen=0, max_single_frac=np.nan, bkg_ratio=np.nan)
+    gapflag = search.near_gap(t, pad=search.EDGE_PAD_D)
+    bkg_all = lc["bkg"].astype(float)
+    bkg_med = np.nanmedian(bkg_all)
+    bratio = []
+    in_m = np.zeros(len(t), bool)
+    oot_m = np.zeros(len(t), bool)
+    depths = []
+    for ep in epochs:
+        i_in = np.abs(t - ep) < dur / 2
+        i_oot = (np.abs(t - ep) > dur) & (np.abs(t - ep) < dur + max(dur, 0.25))
+        if i_in.sum() < 2 or i_oot.sum() < 4:
+            continue
+        in_m |= i_in
+        oot_m |= i_oot
+        depths.append(np.nanmedian(flat[i_oot]) - np.nanmedian(flat[i_in]))
+        if edge[np.abs(t - ep) < dur].any() or gapflag[np.abs(t - ep) < dur].any():
+            out["near_edge"] = True
+        wide = np.abs(t - ep) < dur / 2 + 0.5
+        if wide.any() and bkg_med > 0:
+            bratio.append(np.nanmax(bkg_all[wide]) / bkg_med)
+        if len(lc["dumps"]) and np.min(np.abs(lc["dumps"] - ep)) < dur / 2 + 0.05:
+            out["near_dump"] = True
+    out["n_transits_seen"] = len(depths)
+    if bratio:
+        out["bkg_ratio"] = float(np.nanmedian(bratio))
+    if not depths:
+        return out
+    d = np.array(depths)
+    if row["kind"] == "periodic" and d.sum() > 0:
+        out["max_single_frac"] = float(np.max(d) / d.sum())
+    depth = float(np.nanmedian(d))
+    sh = []
+    for col in ("c1", "c2"):
+        c = lc[col].astype(float)
+        ci, co = c[in_m], c[oot_m]
+        err = np.sqrt(np.nanvar(co) / max(in_m.sum(), 1) + np.nanvar(co) / max(oot_m.sum(), 1))
+        sh.append(((np.nanmean(ci) - np.nanmean(co)), err))
+    dx, ex = sh[0]
+    dy, ey = sh[1]
+    sig = np.hypot(dx / ex if ex > 0 else 0, dy / ey if ey > 0 else 0)
+    out["cen_shift_sigma"] = float(sig)
+    out["cen_offset_px"] = float(np.hypot(dx, dy) / depth) if depth > 0 else np.nan
+    b = lc["bkg"].astype(float)
+    bi, bo = b[in_m], b[oot_m]
+    eb = np.nanstd(bo) / np.sqrt(max(in_m.sum(), 1))
+    out["bkg_jump_sigma"] = float((np.nanmean(bi) - np.nanmean(bo)) / eb) if eb > 0 else np.nan
+    return out
+
+
+def main(argv=None):
+    s, b = collect()
+    tg = pd.read_csv(TARGETS)[["tic", "Tmag", "Teff", "rad", "mass", "logg", "contratio", "ra", "dec", "nsec"]]
+    s = epoch_crowding(s)
+    b = period_crowding(b)
+    sig = pd.concat([s, b], ignore_index=True).merge(tg, on="tic", how="left")
+    sig["rp_re"] = np.sqrt(sig["depth"].clip(lower=0)) * sig["rad"] * RSUN_RE
+    sig["implied_period_d"] = implied_period_d(sig["dur_h"], sig["rad"], sig["mass"])
+    for c in ("systematic_epoch", "systematic_period"):
+        sig[c] = sig.get(c, False)
+        sig[c] = sig[c].fillna(False).astype(bool)
+    # first cut (cheap)
+    if "snr_median" not in sig:
+        sig["snr_median"] = np.nan
+    strong_single = ((sig["kind"] == "single") & (sig["snr"] >= SINGLE_SNR) & (sig["snr_median"] >= 0.75 * SINGLE_SNR)
+                     & ~sig["systematic_epoch"])
+    strong_bls = ((sig["kind"] == "periodic") & (sig["sde"] >= BLS_SDE) & (sig["snr"] >= BLS_SNR)
+                  & ~sig["systematic_period"] & (sig["n_transits_with_data"] >= 3))
+    sig["pass_stage_a"] = strong_single | strong_bls
+    n_strong = sig[strong_single].groupby("tic").size()
+    sig["n_strong_dips_star"] = sig["tic"].map(n_strong).fillna(0).astype(int)
+    # singles that fold onto a strong BLS signal of the same star belong to it
+    bl = sig[strong_bls].set_index("tic")
+    for i in sig.index[strong_single]:
+        tic = sig.at[i, "tic"]
+        if tic in bl.index:
+            r = bl.loc[tic]
+            r = r.iloc[0] if isinstance(r, pd.DataFrame) else r
+            ph = ((sig.at[i, "t0"] - r["t0"]) / r["period"] + 0.5) % 1 - 0.5
+            if abs(ph * r["period"]) < r["dur_h"] / 24:
+                sig.at[i, "pass_stage_a"] = False
+                sig.at[i, "note"] = "part of periodic signal"
+    # stage B on survivors
+    cand = sig[sig["pass_stage_a"]].copy()
+    rows = []
+    for tic, grp in cand.groupby("tic"):
+        lc = lightcurves.load(int(tic))
+        for i, row in grp.iterrows():
+            rows.append(dict(idx=i, **lc_checks(row, lc)))
+    if rows:
+        chk = pd.DataFrame(rows).set_index("idx")
+        cand = cand.join(chk)
+    flags = []
+    for _, r in cand.iterrows():
+        f = []
+        if r.get("rp_re", 0) > MAX_RP_RE:
+            f.append("too big for a planet (EB?)")
+        if r.get("cen_shift_sigma", 0) > 4 and r.get("cen_offset_px", 0) > 0.5:
+            f.append("centroid shift")
+        if abs(r.get("bkg_jump_sigma", 0) or 0) > 5:
+            f.append("background jump")
+        if (r.get("bkg_ratio", 0) or 0) > 2:
+            f.append("scattered light")
+        if r.get("near_dump", False):
+            f.append("at momentum dump")
+        if r.get("near_edge", False):
+            f.append("at data edge")
+        if r["kind"] == "periodic":
+            dd = abs(r["depth_odd"] - r["depth_even"])
+            de = np.hypot(r["depth_odd_err"], r["depth_even_err"])
+            if de > 0 and dd / de > 3:
+                f.append("odd/even depth differ")
+            if r["depth_phased_err"] > 0 and r["depth_phased"] / r["depth_phased_err"] > 3:
+                f.append("secondary eclipse")
+            if r.get("n_blocks", 0) >= 3 and r.get("n_blocks_detected", 0) < 2:
+                f.append("found in only one observing block")
+            if r.get("max_single_frac", 0) > 0.5:
+                f.append("one transit dominates")
+            dexp = 24 * r["period"] / np.pi / ((G * (r["mass"] if r["mass"] > 0 else 1) * MSUN * (r["period"] * 86400) ** 2
+                                                / (4 * np.pi ** 2)) ** (1 / 3) / (r["rad"] * RSUN))
+            if r["dur_h"] > 2.5 * dexp:
+                f.append("too long for this star")
+        else:
+            if r.get("n_strong_dips_star", 0) >= 4:
+                f.append("many dips on this star (systematics or variability)")
+            if r.get("n_other_stars_same_time", 0) >= 3:
+                f.append("other stars dip at same time")
+        flags.append("; ".join(f))
+    cand["flags"] = flags
+    cand["vet_status"] = np.where(cand["flags"] == "", "pass", "flagged")
+    sig.to_csv(SIGNALS, index=False)
+    CANDS.parent.mkdir(exist_ok=True)
+    cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
+            "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump",
+            "n_other_stars_same_time", "cdpp_1h_ppm"]
+    cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
+    cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")
+    print(f"signals {len(sig)}  stage A {int(sig['pass_stage_a'].sum())}  pass {int((cand['vet_status'] == 'pass').sum())}")
+    return cand
+
+
+if __name__ == "__main__":
+    main()
