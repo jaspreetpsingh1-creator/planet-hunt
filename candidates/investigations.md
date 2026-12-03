@@ -109,3 +109,18 @@ known source TIC 229738803. Uncertainty is estimated from random halves of the s
 - 229477721: brightening followed by a dip with a 0.1 px centroid swing: a moving object (asteroid).
   Vetting now flags single dips with a brightening larger than the dip within 1 day.
 - 229411303: 9 h lopsided V-shaped dip starting as the background rises. Doubtful, rejected by hand.
+
+## TIC 30194759: candidate, not found in any catalog (2026-12-03)
+
+- Tmag 12.2, Teff 4070 K, 0.70 Rsun, 0.64 Msun, 124 pc (Gaia parallax 8.0 mas), about 3 deg from the LMC
+  centre, so the field is crowded (TIC contamination ratio 0.23; PDCSAP corrects for it).
+- **Signal:** P = 13.94709 d, T0 = BTJD 1360.184, depth 1640 ppm, duration 2.55 h, S/N 16.9,
+  26 transits, significant in 6 of 7 observing blocks. Rp ~ 3.1 Earth radii.
+- Odd and even depths agree; no secondary. The duration is shorter than a central transit (3.5 h),
+  consistent with impact parameter ~0.7. The fold is slightly V-shaped at this S/N.
+- **Location:** SPOC centroid shift 5.6 sigma but only 0.15 px. Stacked difference imaging (45 sectors):
+  dimming centroid (+0.7", -1.0") from the target; five of six random half-samples within 1".
+  Every other Gaia star within 10" would need an eclipse deeper than 50% (closest: G = 18.8 at 2.9", 51%).
+- **Catalogs:** VSX has an RR Lyrae (RRab, P = 0.589 d) 16" away; it cannot produce 13.9 d box dips.
+  Nothing on ExoFOP; no TOI, CTOI, known planet or TESS EB nearby.
+- **Status:** second good candidate.
