@@ -36,3 +36,9 @@ None of these is a planet candidate on the searched star. Dates are UTC.
 ## TIC 300449121 (2026-12-03)
 
 - Single 6 h, 1800 ppm dip inside wiggles of similar amplitude, with background rising: not credible.
+
+## TIC 260369825 (2026-12-03)
+
+- Single 4 h, 3100 ppm dip at BTJD 3174.98 that ends 0.2 d before a momentum dump; centroids jump at
+  the dump and the flux ramps down into it. Instrumental. The dump check for single dips now looks
+  0.3 d either side.

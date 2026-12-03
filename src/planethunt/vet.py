@@ -149,7 +149,9 @@ def lc_checks(row, lc, flat_cache={}):
         wide = np.abs(t - ep) < dur / 2 + 0.5
         if wide.any() and bkg_med > 0:
             bratio.append(np.nanmax(bkg_all[wide]) / bkg_med)
-        if len(lc["dumps"]) and np.min(np.abs(lc["dumps"] - ep)) < dur / 2 + 0.05:
+        # single dips: pointing drifts before a momentum dump can fake a dip up to ~0.3 d away
+        dump_win = dur / 2 + (0.3 if row["kind"] == "single" else 0.05)
+        if len(lc["dumps"]) and np.min(np.abs(lc["dumps"] - ep)) < dump_win:
             n_dump += 1
     out["n_transits_seen"] = len(depths)
     if row["kind"] == "single":
