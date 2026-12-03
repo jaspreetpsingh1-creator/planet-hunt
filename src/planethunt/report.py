@@ -81,6 +81,12 @@ def main(argv=None):
         (OUT / "sensitivity.json").write_text(json.dumps(_rows(sd)))
     log = pd.read_csv(LOG) if LOG.exists() else pd.DataFrame(columns=["time", "note"])
     (OUT / "log.json").write_text(json.dumps(_rows(log.iloc[::-1])))
+    bundle = {}
+    for name in ("run", "funnel", "candidates", "flags", "log", "sensitivity"):
+        f = OUT / f"{name}.json"
+        bundle[name] = json.loads(f.read_text()) if f.exists() else []
+    bundle["generated"] = now
+    (OUT / "tracker.json").write_text(json.dumps(bundle))
     print(json.dumps(funnel, indent=0))
     print(run_row)
 
