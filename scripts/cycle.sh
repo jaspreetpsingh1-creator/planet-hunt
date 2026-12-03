@@ -3,6 +3,7 @@
 set -e
 python -m planethunt.vet
 python -m planethunt.crosscheck > /dev/null
+rm -f candidates/plots/*.png
 python -m planethunt.plots > /dev/null
 python -m planethunt.report > /dev/null
 python - <<'PY'

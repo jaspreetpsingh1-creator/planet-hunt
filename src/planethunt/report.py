@@ -75,6 +75,10 @@ def main(argv=None):
         (OUT / "flags.json").write_text(json.dumps(_rows(fl)))
     else:
         (OUT / "flags.json").write_text("[]")
+    sens = Path("candidates/sensitivity.csv")
+    if sens.exists():
+        sd = pd.read_csv(sens).rename(columns={"mean": "recovered_frac", "size": "n_injected", "rp_bin": "radius_re"})
+        (OUT / "sensitivity.json").write_text(json.dumps(_rows(sd)))
     log = pd.read_csv(LOG) if LOG.exists() else pd.DataFrame(columns=["time", "note"])
     (OUT / "log.json").write_text(json.dumps(_rows(log.iloc[::-1])))
     print(json.dumps(funnel, indent=0))
