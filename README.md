@@ -34,7 +34,4 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
-`lightkurve` is not needed; light curves are read with astropy.
-```bash
-# (nothing else to install)
-```
+`lightkurve` is not needed; light curves are read directly with astropy.

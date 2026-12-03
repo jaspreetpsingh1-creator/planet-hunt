@@ -67,7 +67,7 @@ def near_gap(t, pad=EDGE_PAD_D, gap=0.2):
 
 
 def single_events(t, r, sig, cad):
-    """r = flat - 1 (residual), sig = per-point local noise. Returns list of events."""
+    """r = flat - 1 (residual), sig = per-point local noise, cad = per-point cadence (d)."""
     w = 1.0 / sig ** 2
     cw = np.concatenate([[0], np.cumsum(w)])
     cwr = np.concatenate([[0], np.cumsum(w * r)])
@@ -200,7 +200,13 @@ def search(tic: int, force: bool = False) -> dict | None:
     out = OUT_DIR / f"{tic}.json"
     if out.exists() and not force:
         return json.loads(out.read_text())
-    lc = lightcurves.load(tic)
+    res = search_lc(lightcurves.load(tic), tic)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res))
+    return res
+
+
+def search_lc(lc: dict, tic: int = 0, do_bls: bool = True) -> dict:
     t, f = lc["t"].astype(float), lc["f"].astype(float)
     flat, edge = detrend(t, f)
     ok = np.isfinite(flat) & ~edge
@@ -215,15 +221,17 @@ def search(tic: int, force: bool = False) -> dict | None:
     t, r, sig, sector = t[keep], r[keep], sig[keep], sector[keep]
     sig_loc = local_sigma(t, r)
     sig_loc = np.where(np.isfinite(sig_loc) & (sig_loc > 0), np.maximum(sig_loc, 0.8 * sig), sig)
-    cad = float(np.median(np.diff(t)))
+    cad = np.empty_like(t)
+    for s_ in np.unique(sector):
+        m = sector == s_
+        cad[m] = np.median(np.diff(t[m])) if m.sum() > 1 else 1 / 48
     res = dict(tic=int(tic), n_points=int(len(t)), n_sectors=int(len(np.unique(sector))),
-               baseline_d=float(t[-1] - t[0]), cdpp_1h_ppm=float(np.median(sig) * np.sqrt(cad * 24) * 1e6),
+               baseline_d=float(t[-1] - t[0]), cdpp_1h_ppm=float(np.median(sig * np.sqrt(cad * 24)) * 1e6),
                singles=single_events(t, r, sig_loc, cad))
-    try:
-        res["bls"] = bls(t, r, sig)
-    except Exception as e:  # noqa: BLE001
-        res["bls"] = None
-        res["bls_error"] = str(e)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(res))
+    if do_bls:
+        try:
+            res["bls"] = bls(t, r, sig)
+        except Exception as e:  # noqa: BLE001
+            res["bls"] = None
+            res["bls_error"] = str(e)
     return res

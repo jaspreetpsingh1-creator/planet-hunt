@@ -157,6 +157,8 @@ def main(argv=None):
         add = pd.DataFrame.from_dict(rows, orient="index")
         cand = cand.drop(columns=[c for c in add.columns if c in cand], errors="ignore").join(add)
         cand["novelty"] = [verdict(r) if r["vet_status"] == "pass" else "" for _, r in cand.iterrows()]
+    else:
+        cand["novelty"] = ""
     cand.to_csv(CANDS, index=False, float_format="%.6g")
     print(cand.loc[cand["vet_status"] == "pass", ["tic", "kind", "snr", "rp_re", "novelty"]].to_string(index=False))
 

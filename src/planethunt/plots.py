@@ -48,8 +48,12 @@ def plot(row, name: str) -> Path:
         ax[1].plot(xb, yb, "o", ms=3, color="C3")
         ax[1].axvspan(-dur / 2, dur / 2, color="C0", alpha=0.15)
         ax[1].set_ylabel("detrended")
-        ax[2].plot(x, lc["c1"][m] - np.median(lc["c1"][m]), ".", ms=2, label="col")
-        ax[2].plot(x, lc["c2"][m] - np.median(lc["c2"][m]), ".", ms=2, label="row")
+        sec = lc["sector"][m]
+        for col, lab in (("c1", "col"), ("c2", "row")):
+            c = lc[col][m].astype(float).copy()
+            for s_ in np.unique(sec):
+                c[sec == s_] -= np.median(c[sec == s_])
+            ax[2].plot(x, c, ".", ms=2, label=lab)
         ax[2].legend(fontsize=7)
         ax[2].set_ylabel("centroid (px)")
         ax[3].plot(x, lc["bkg"][m], ".", ms=2, color="C2")

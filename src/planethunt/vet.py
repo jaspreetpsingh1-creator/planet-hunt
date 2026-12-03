@@ -107,7 +107,8 @@ def lc_checks(row, lc, flat_cache={}):
     else:
         epochs = np.array([row["t0"]])
     out = dict(cen_shift_sigma=np.nan, cen_offset_px=np.nan, bkg_jump_sigma=np.nan, near_dump=False,
-               near_edge=False, n_transits_seen=0, max_single_frac=np.nan, bkg_ratio=np.nan)
+               near_edge=False, n_transits_seen=0, max_single_frac=np.nan, bkg_ratio=np.nan,
+               n_in_lc=0, frac_low=np.nan)
     gapflag = search.near_gap(t, pad=search.EDGE_PAD_D)
     bkg_all = lc["bkg"].astype(float)
     bkg_med = np.nanmedian(bkg_all)
@@ -131,6 +132,9 @@ def lc_checks(row, lc, flat_cache={}):
         if len(lc["dumps"]) and np.min(np.abs(lc["dumps"] - ep)) < dur / 2 + 0.05:
             out["near_dump"] = True
     out["n_transits_seen"] = len(depths)
+    out["n_in_lc"] = int(in_m.sum())
+    if in_m.any() and row["depth"] > 0:
+        out["frac_low"] = float(np.mean(flat[in_m] < np.nanmedian(flat[oot_m]) - row["depth"] / 2))
     if bratio:
         out["bkg_ratio"] = float(np.nanmedian(bratio))
     if not depths:
@@ -208,6 +212,10 @@ def main(argv=None):
             f.append("centroid shift")
         if abs(r.get("bkg_jump_sigma", 0) or 0) > 5:
             f.append("background jump")
+        if r.get("n_in_lc", 0) < 4:
+            f.append("too few points in dip")
+        elif (r.get("frac_low", 1) if pd.notna(r.get("frac_low", np.nan)) else 1) < 0.6:
+            f.append("dip made by a few outlying points")
         if (r.get("bkg_ratio", 0) or 0) > 2:
             f.append("scattered light")
         if r.get("near_dump", False):
@@ -230,6 +238,8 @@ def main(argv=None):
             if r["dur_h"] > 2.5 * dexp:
                 f.append("too long for this star")
         else:
+            if r.get("implied_period_d", 99) < 2:
+                f.append("too short for a long-period transit of this star")
             if r.get("n_strong_dips_star", 0) >= 4:
                 f.append("many dips on this star (systematics or variability)")
             if r.get("n_other_stars_same_time", 0) >= 3:
@@ -241,7 +251,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")
