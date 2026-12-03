@@ -72,14 +72,27 @@ def epoch_crowding(s: pd.DataFrame, win=0.15, ref=10.0):
     return s
 
 
-def period_crowding(b: pd.DataFrame, tol=0.003):
+def period_crowding(b: pd.DataFrame, tg: pd.DataFrame, tol=0.003, near_deg=0.2):
+    """Periods shared by stars close on the sky (one variable blending into its neighbours)
+    or by a large share of all stars (spacecraft systematics)."""
     if b.empty:
         return b
+    b = b.merge(tg[["tic", "ra", "dec"]], on="tic", how="left")
     lp = np.log(b["period"].values)
-    n = np.array([np.sum(np.abs(lp - x) < tol) - 1 for x in lp])
-    b = b.copy()
-    b["n_stars_same_period"] = n
-    b["systematic_period"] = n >= max(3, 0.005 * len(b))
+    ra, dec = np.radians(b["ra"].values), np.radians(b["dec"].values)
+    n_all = np.empty(len(b), int)
+    n_near = np.empty(len(b), int)
+    for i, x in enumerate(lp):
+        same = np.abs(lp - x) < tol
+        same[i] = False
+        n_all[i] = same.sum()
+        cosd = np.sin(dec[i]) * np.sin(dec) + np.cos(dec[i]) * np.cos(dec) * np.cos(ra - ra[i])
+        sep = np.degrees(np.arccos(np.clip(cosd, -1, 1)))
+        n_near[i] = (same & (sep < near_deg)).sum()
+    b = b.drop(columns=["ra", "dec"])
+    b["n_stars_same_period"] = n_all
+    b["n_nearby_same_period"] = n_near
+    b["systematic_period"] = n_all >= max(5, 0.01 * len(b))
     return b
 
 
@@ -116,6 +129,7 @@ def lc_checks(row, lc, flat_cache={}):
     in_m = np.zeros(len(t), bool)
     oot_m = np.zeros(len(t), bool)
     depths = []
+    n_edge = n_dump = 0
     for ep in epochs:
         i_in = np.abs(t - ep) < dur / 2
         i_oot = (np.abs(t - ep) > dur) & (np.abs(t - ep) < dur + max(dur, 0.25))
@@ -125,13 +139,33 @@ def lc_checks(row, lc, flat_cache={}):
         oot_m |= i_oot
         depths.append(np.nanmedian(flat[i_oot]) - np.nanmedian(flat[i_in]))
         if edge[np.abs(t - ep) < dur].any() or gapflag[np.abs(t - ep) < dur].any():
-            out["near_edge"] = True
+            n_edge += 1
         wide = np.abs(t - ep) < dur / 2 + 0.5
         if wide.any() and bkg_med > 0:
             bratio.append(np.nanmax(bkg_all[wide]) / bkg_med)
         if len(lc["dumps"]) and np.min(np.abs(lc["dumps"] - ep)) < dur / 2 + 0.05:
-            out["near_dump"] = True
+            n_dump += 1
     out["n_transits_seen"] = len(depths)
+    if row["kind"] == "periodic":
+        # out-of-transit flatness of the fold: a transit is a box, variability is a wave
+        ph = ((t - row["t0"]) / row["period"] + 0.5) % 1 - 0.5
+        x = ph * row["period"]
+        ok = np.isfinite(flat) & ~edge
+        w = ok & (np.abs(x) > dur) & (np.abs(x) < min(6 * dur, row["period"] / 2))
+        if w.sum() > 50:
+            bins = np.arange(-min(6 * dur, row["period"] / 2), min(6 * dur, row["period"] / 2) + dur / 2, dur / 2)
+            idx = np.digitize(x[w], bins)
+            ks = [k for k in np.unique(idx) if (idx == k).sum() >= 10]
+            med = np.array([np.median(flat[w][idx == k]) for k in ks])
+            if len(med) >= 4:
+                nmin = min((idx == k).sum() for k in ks)
+                noise = 1.253 * search.robust_std(flat[w]) / np.sqrt(nmin)
+                out["oot_amp"] = float(np.max(med) - np.min(med))
+                out["oot_amp_sigma"] = float(out["oot_amp"] / noise) if noise > 0 else np.nan
+    # a single dip is suspect if it touches a dump/edge; a periodic one only if most transits do
+    need = 1 if len(depths) <= 1 else max(2, 0.5 * len(depths))
+    out["near_edge"] = n_edge >= need
+    out["near_dump"] = n_dump >= need
     out["n_in_lc"] = int(in_m.sum())
     if in_m.any() and row["depth"] > 0:
         out["frac_low"] = float(np.mean(flat[in_m] < np.nanmedian(flat[oot_m]) - row["depth"] / 2))
@@ -165,7 +199,7 @@ def main(argv=None):
     s, b = collect()
     tg = pd.read_csv(TARGETS)[["tic", "Tmag", "Teff", "rad", "mass", "logg", "contratio", "ra", "dec", "nsec"]]
     s = epoch_crowding(s)
-    b = period_crowding(b)
+    b = period_crowding(b, tg)
     sig = pd.concat([s, b], ignore_index=True).merge(tg, on="tic", how="left")
     sig["rp_re"] = np.sqrt(sig["depth"].clip(lower=0)) * sig["rad"] * RSUN_RE
     sig["implied_period_d"] = implied_period_d(sig["dur_h"], sig["rad"], sig["mass"])
@@ -229,6 +263,11 @@ def main(argv=None):
                 f.append("odd/even depth differ")
             if r["depth_phased_err"] > 0 and r["depth_phased"] / r["depth_phased_err"] > 3:
                 f.append("secondary eclipse")
+            if r.get("n_nearby_same_period", 0) >= 1:
+                f.append("nearby star shows the same period (blend)")
+            if (pd.notna(r.get("oot_amp", np.nan)) and r["oot_amp"] > 0.4 * r["depth"]
+                    and r.get("oot_amp_sigma", 0) > 6):
+                f.append("folded light curve is a wave, not a box (variability)")
             if r.get("n_blocks", 0) >= 3 and r.get("n_blocks_detected", 0) < 2:
                 f.append("found in only one observing block")
             if r.get("max_single_frac", 0) > 0.5:
@@ -251,7 +290,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")
