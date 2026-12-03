@@ -24,6 +24,7 @@ WINDOW_D = 1.5
 GAP_D = 0.5
 DURS_H = np.array([1.0, 1.5, 2.5, 4.0, 6.0, 9.0, 13.0])
 SINGLE_MIN = 7.0
+VERSION = 2  # bump when the search changes; run.py redoes older results
 EDGE_PAD_D = 0.4
 BLS_DURS_H = np.array([1.5, 2.5, 4.0, 6.0, 9.0])
 
@@ -115,14 +116,14 @@ def single_events(t, r, sig, cad):
     return events
 
 
-def _periodogram(tb, rb, eb, pmin, pmax, drift_frac=0.5, nmax=150_000):
+def _periodogram(tb, rb, eb, pmin, pmax, drift_frac=0.5, nmax=150_000, durs=BLS_DURS_H):
     T = tb[-1] - tb[0]
     dmin = BLS_DURS_H[0] / 24
     ratio = 1 + drift_frac * dmin / T
     n = min(int(np.log(pmax / pmin) / np.log(ratio)) + 2, nmax)
     periods = pmin * np.exp(np.linspace(0, np.log(pmax / pmin), n))
     model = BoxLeastSquares(tb, rb + 1, dy=eb)
-    res = model.power(periods, BLS_DURS_H / 24, objective="snr")
+    res = model.power(periods, durs / 24, objective="snr")
     p = np.asarray(res.power)
     med = pd.Series(p).rolling(min(2001, len(p) // 5 * 2 + 1), center=True, min_periods=1).median().to_numpy()
     pp = p - med
@@ -143,7 +144,7 @@ def _top_peaks(res, sde, k=3):
     return out
 
 
-def bls(t, r, sig):
+def bls(t, r, sig, max_dur_h=None):
     """Block BLS: periodogram per observing block (split at gaps > 30 d), then
     refine the strongest block peaks on all data. Reports the best signal and how
     many blocks independently found its period."""
@@ -154,6 +155,7 @@ def bls(t, r, sig):
     tb = np.bincount(inv, weights=t * w) / sw
     rb = np.bincount(inv, weights=r * w) / sw
     eb = 1 / np.sqrt(sw)
+    durs = BLS_DURS_H if max_dur_h is None else BLS_DURS_H[BLS_DURS_H <= max(max_dur_h, BLS_DURS_H[1])]
     blocks = [b for b in segments(tb, gap=30.0) if tb[b][-1] - tb[b][0] >= 20]
     peaks = []  # (period, sde, block)
     for j, b in enumerate(blocks):
@@ -161,7 +163,7 @@ def bls(t, r, sig):
         pmax = min(40.0, T / 2)
         if pmax <= 1.5:
             continue
-        _, res, sde = _periodogram(tb[b], rb[b], eb[b], 1.0, pmax)
+        _, res, sde = _periodogram(tb[b], rb[b], eb[b], 1.0, pmax, durs=durs)
         peaks += [(P, s, j) for P, s in _top_peaks(res, sde)]
     if not peaks:
         return None
@@ -176,7 +178,7 @@ def bls(t, r, sig):
         T = tb[-1] - tb[0]
         n = int(0.02 * P / (0.25 * BLS_DURS_H[0] / 24 * P / T)) + 50
         grid = P * np.linspace(0.99, 1.01, min(n, 20000))
-        res = model.power(grid, BLS_DURS_H / 24, objective="snr")
+        res = model.power(grid, durs / 24, objective="snr")
         k = int(np.argmax(res.power))
         cand = (float(res.depth_snr[k]), float(res.period[k]), float(res.transit_time[k]), float(res.duration[k]),
                 float(res.depth[k]), s, model)
@@ -196,17 +198,29 @@ def bls(t, r, sig):
                 harmonic_delta_loglike=float(st["harmonic_delta_log_likelihood"]))
 
 
-def search(tic: int, force: bool = False) -> dict | None:
+def max_duration_h(rad, mass, P=40.0):
+    """1.5x the central-transit duration at period P for this star (hours), clipped to 2.5-13 h."""
+    if not (np.isfinite(rad) and rad > 0):
+        return None
+    m = mass if np.isfinite(mass) and mass > 0 else rad
+    a_over_r = (6.674e-11 * m * 1.989e30 * (P * 86400) ** 2 / (4 * np.pi ** 2)) ** (1 / 3) / (rad * 6.957e8)
+    return float(np.clip(1.5 * 24 * P / (np.pi * a_over_r), 2.5, 13.0))
+
+
+def search(tic: int, force: bool = False, rad=np.nan, mass=np.nan) -> dict | None:
     out = OUT_DIR / f"{tic}.json"
     if out.exists() and not force:
-        return json.loads(out.read_text())
-    res = search_lc(lightcurves.load(tic), tic)
+        old = json.loads(out.read_text())
+        if old.get("version", 1) >= VERSION:
+            return old
+    res = search_lc(lightcurves.load(tic), tic, max_dur_h=max_duration_h(rad, mass))
+    res["version"] = VERSION
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res))
     return res
 
 
-def search_lc(lc: dict, tic: int = 0, do_bls: bool = True) -> dict:
+def search_lc(lc: dict, tic: int = 0, do_bls: bool = True, max_dur_h=None) -> dict:
     t, f = lc["t"].astype(float), lc["f"].astype(float)
     flat, edge = detrend(t, f)
     ok = np.isfinite(flat) & ~edge
@@ -230,7 +244,7 @@ def search_lc(lc: dict, tic: int = 0, do_bls: bool = True) -> dict:
                singles=single_events(t, r, sig_loc, cad))
     if do_bls:
         try:
-            res["bls"] = bls(t, r, sig)
+            res["bls"] = bls(t, r, sig, max_dur_h)
         except Exception as e:  # noqa: BLE001
             res["bls"] = None
             res["bls_error"] = str(e)

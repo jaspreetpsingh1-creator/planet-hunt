@@ -22,12 +22,12 @@ STATUS = Path("data/processed/run_status.json")
 FAILED = Path("data/processed/failed.csv")
 
 
-def work(tic: int, sectors: str) -> tuple[int, str]:
+def work(tic: int, sectors: str, rad: float = float("nan"), mass: float = float("nan")) -> tuple[int, str]:
     try:
         secs = [int(s) for s in str(sectors).split(",")]
         if lightcurves.fetch(tic, secs) is None:
             return tic, "no data"
-        search.search(tic)
+        search.search(tic, rad=rad, mass=mass)
         return tic, "ok"
     except Exception as e:  # noqa: BLE001
         return tic, f"error: {e!r} {traceback.format_exc(limit=2)[-300:]}"
@@ -42,7 +42,11 @@ def main(argv=None):
     tg = pd.read_csv(TARGETS)
     if a.max:
         tg = tg.head(a.max)
-    done = {int(p.stem) for p in search.OUT_DIR.glob("*.json")} if search.OUT_DIR.exists() else set()
+    done = set()
+    if search.OUT_DIR.exists():
+        for p in search.OUT_DIR.glob("*.json"):
+            if json.loads(p.read_text()).get("version", 1) >= search.VERSION:
+                done.add(int(p.stem))
     failed = set(pd.read_csv(FAILED)["tic"]) if FAILED.exists() else set()
     todo = tg[~tg["tic"].isin(done | failed)]
     print(f"targets {len(tg)}, done {len(done)}, failed {len(failed)}, todo {len(todo)}", flush=True)
@@ -51,12 +55,12 @@ def main(argv=None):
     fails = []
     stop = t0 + a.hours * 3600 if a.hours else None
     with ProcessPoolExecutor(a.workers) as ex:
-        it = iter(todo[["tic", "sectors"]].itertuples(index=False))
+        it = iter(todo[["tic", "sectors", "rad", "mass"]].itertuples(index=False))
         running = set()
         for _ in range(a.workers * 2):
             r = next(it, None)
             if r is not None:
-                running.add(ex.submit(work, int(r.tic), r.sectors))
+                running.add(ex.submit(work, int(r.tic), r.sectors, float(r.rad), float(r.mass)))
         while running:
             fut = next(as_completed(running))
             running.remove(fut)
@@ -71,7 +75,7 @@ def main(argv=None):
             if not stop or time.time() < stop:
                 r = next(it, None)
                 if r is not None:
-                    running.add(ex.submit(work, int(r.tic), r.sectors))
+                    running.add(ex.submit(work, int(r.tic), r.sectors, float(r.rad), float(r.mass)))
             el = time.time() - t0
             STATUS.write_text(json.dumps(dict(
                 targets=len(tg), searched=len(done) + n_ok, failed=len(failed) + n_fail,
