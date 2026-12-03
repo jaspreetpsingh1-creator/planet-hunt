@@ -29,17 +29,18 @@ for f in sorted(glob.glob(d + "/*.fits")):
     tr = s.rolling(pd.Timedelta(days=1.5), center=True, min_periods=5).median().to_numpy()
     T.append(t); F.append(lc / tr); S.append(np.full(len(t), int(f.split("tess-s")[1][:4])))
 t = np.concatenate(T); f = np.concatenate(F)
+ok = np.isfinite(f) & (np.abs(f - 1) < 6 * 1.4826 * np.nanmedian(np.abs(f - 1))); t, f = t[ok], f[ok]  # clip outliers (scattered light)
 x = (((t - t0) / P + 0.5) % 1 - 0.5) * P
 i = np.abs(x) < dur / 2
 o = (np.abs(x) > dur) & (np.abs(x) < 3 * dur)
-depth = np.median(f[o]) - np.mean(f[i])
+depth = np.median(f[o]) - np.median(f[i])
 err = 1.4826 * np.median(np.abs(f[o] - np.median(f[o]))) / np.sqrt(i.sum())
 print(f"aperture at {sys.argv[2]},{sys.argv[3]}: depth at P={P} = {depth*1e6:.0f} +- {err*1e6:.0f} ppm ({depth/err:.1f} sigma), n_in={i.sum()}")
 ph2 = (((t - t0) / P) % 1 - 0.5) * P
 i2 = np.abs(ph2) < dur / 2
 o2 = (np.abs(ph2) > dur) & (np.abs(ph2) < 3 * dur)
-d2 = np.median(f[o2]) - np.mean(f[i2]); e2 = 1.4826 * np.median(np.abs(f[o2] - np.median(f[o2]))) / np.sqrt(i2.sum())
+d2 = np.median(f[o2]) - np.median(f[i2]); e2 = 1.4826 * np.median(np.abs(f[o2] - np.median(f[o2]))) / np.sqrt(i2.sum())
 print(f"  secondary (phase 0.5): {d2*1e6:.0f} +- {e2*1e6:.0f} ppm")
 n = np.round((t - t0) / P)
 odd = i & (n % 2 == 1); even = i & (n % 2 == 0)
-print(f"  odd {(np.median(f[o]) - np.mean(f[odd]))*1e6:.0f} ppm, even {(np.median(f[o]) - np.mean(f[even]))*1e6:.0f} ppm")
+print(f"  odd {(np.median(f[o]) - np.median(f[odd]))*1e6:.0f} ppm, even {(np.median(f[o]) - np.median(f[even]))*1e6:.0f} ppm")

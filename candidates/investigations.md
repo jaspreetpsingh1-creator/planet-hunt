@@ -42,3 +42,22 @@ None of these is a planet candidate on the searched star. Dates are UTC.
 - Single 4 h, 3100 ppm dip at BTJD 3174.98 that ends 0.2 d before a momentum dump; centroids jump at
   the dump and the flux ramps down into it. Instrumental. The dump check for single dips now looks
   0.3 d either side.
+
+## TIC 229738794: blend from an uncatalogued eclipsing signal on TIC 229738803 (2026-12-03)
+
+- **Signal in TIC 229738794** (Tmag 12.1, K dwarf, 0.69 Rsun): 790 ppm, 1.5 h dip, P = 6.80923 d,
+  74 transits, seen in all three observing blocks, odd = even, no secondary. Would be 2.1 Earth radii.
+  VSX lists the star itself only as a 31.9 d rotational variable.
+- **Centroid:** 10 sigma in-transit shift, 0.32 px.
+- **Difference imaging** (43 TESSCut sectors): the dimming pixel sits at +37", -37" from the target in
+  nearly every sector, never on the target. That matches **TIC 229738803** (Tmag 14.2, 0.82 Rsun,
+  Gaia DR3 2257094825465426688) to 1.4"; TIC 229738806 (Tmag 13.1, 9.5" further) fits worse.
+- **Aperture photometry** (`scripts/apphot.py`, now with median statistics and outlier clipping):
+  11,960 +- 86 ppm (140 sigma) at TIC 229738803; 395 ppm on the target; odd 11,830 / even 12,120 ppm;
+  no secondary (-72 +- 82 ppm).
+- Shares its pixel with the 3x brighter TIC 229738806, so the undiluted depth on TIC 229738803 is
+  about 5%, i.e. ~20 Earth radii (1.8 Jupiter radii), with a short (grazing?) 1.5 h duration:
+  most likely an eclipsing binary (a grazing EB with near-equal eclipses at P = 13.6 d is also possible).
+- **Catalogs:** no TOI, CTOI, planet, TESS EB, VSX, Gaia DR3 EB or Gaia variability entry within 10-60".
+- **Verdict:** not a planet on TIC 229738794. **Uncatalogued eclipsing signal on TIC 229738803**,
+  most likely an EB.
