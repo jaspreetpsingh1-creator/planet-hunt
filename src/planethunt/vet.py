@@ -22,6 +22,8 @@ from scipy.stats import poisson
 
 from . import lightcurves, search
 
+VET_CACHE = Path("data/processed/vet_cache.json")
+
 TARGETS = Path("data/processed/targets.csv")
 SIGNALS = Path("data/processed/signals.csv")
 CANDS = Path("candidates/candidates.csv")
@@ -295,10 +297,34 @@ def main(argv=None):
     # stage B on survivors
     cand = sig[sig["pass_stage_a"]].copy()
     rows = []
+    # cache light-curve checks per signal; any edit to this file invalidates the cache
+    import hashlib
+    code_hash = hashlib.sha1(Path(__file__).read_bytes()).hexdigest()[:12]
+    cache = {}
+    if VET_CACHE.exists():
+        try:
+            cache = json.loads(VET_CACHE.read_text())
+        except ValueError:
+            cache = {}
+    if cache.get("_code") != code_hash:
+        cache = {"_code": code_hash}
+
+    def ckey(row):
+        p = row.get("period")
+        return f"{int(row['tic'])}|{row['kind']}|{row['t0']:.4f}|{p:.6f}" if pd.notna(p) else f"{int(row['tic'])}|{row['kind']}|{row['t0']:.4f}"
+
     for tic, grp in cand.groupby("tic"):
-        lc = lightcurves.load(int(tic))
+        lc = None
         for i, row in grp.iterrows():
-            rows.append(dict(idx=i, **lc_checks(row, lc)))
+            k = ckey(row)
+            if k not in cache:
+                if lc is None:
+                    lc = lightcurves.load(int(tic))
+                res = lc_checks(row, lc)
+                cache[k] = {a: (None if isinstance(b, float) and not np.isfinite(b) else (b.item() if hasattr(b, "item") else b))
+                            for a, b in res.items()}
+            rows.append(dict(idx=i, **{a: (np.nan if b is None else b) for a, b in cache[k].items()}))
+    VET_CACHE.write_text(json.dumps(cache))
     if rows:
         chk = pd.DataFrame(rows).set_index("idx")
         cand = cand.join(chk)
