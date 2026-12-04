@@ -317,3 +317,15 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   moving across the cutout, (0,0) -> (7,3) pixels over 0.2 d, passing ~3 px from the target during the dip.
   The dip is the background estimate being pulled up by the passing moving object (an asteroid). Rejected.
 - 260604550: flux step at the same time as a centroid jump (pointing). Rejected.
+
+## Centroid-step check, and TIC 407616385 (2026-12-04)
+
+- 407616385: single 1.8 ppt, 9 h "dip" at BTJD 2323.22 is a slow ramp down ending in an abrupt recovery at the
+  same moment as a lasting jump in the centroid (pointing). Rejected, the same failure mode as 260604550.
+- New automated check (vet.py `centroid_step`): for each cadence within +-1.5 d of a single dip, the median
+  raw centroid over the following 0.15 d minus the preceding 0.15 d. The largest step near the dip, in units
+  of the robust scatter of the same statistic elsewhere in the window, is `cen_step_sigma`; above 10 the
+  signal is flagged "centroid jumps during dip (pointing jump)". A transit on the target barely moves the
+  centroid, and a blend's shift reverses at egress, while a pointing jump persists. Calibration on all 335
+  single signals: the two known pointing jumps score 18.7 and 11.5; every single-transit candidate scores
+  4.7 or less; the highest other passing signal scores 6.1.

@@ -31,3 +31,4 @@ tic,verdict,note
 55525184,,"Shallow periodic candidate: P=11.573 d, 683 ppm, ~2.6 Re, 46 transits over 2 years (S/N 10.8), odd/even consistent. Pixel-level dimming 4.0"" from target (1.3 sigma), 10.8 sigma from the nearest neighbour. Not on ExoFOP or in any catalog checked"
 229760394,rejected by hand: moving object,"Pixel data show a bright moving source crossing ~3 px from the target exactly during the dip; the dip comes from the background estimate, not the star"
 260604550,rejected by hand: doubtful dip,"Flux step coincides with a pointing jump in the centroids; systematic"
+407616385,rejected by hand: doubtful dip,"Slow ramp down ending in an abrupt recovery at the same moment as a lasting centroid step (pointing jump); systematic. Now caught automatically by the centroid-step check"

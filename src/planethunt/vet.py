@@ -22,6 +22,7 @@ from scipy.stats import poisson
 
 from . import lightcurves, search
 
+CEN_STEP_MAX = 10.0  # known pointing jumps score 11.5, 18.7; single candidates <= 4.7 (2026-12-04)
 VET_CACHE = Path("data/processed/vet_cache.json")
 
 TARGETS = Path("data/processed/targets.csv")
@@ -105,6 +106,37 @@ def implied_period_d(dur_h, rad, mass):
     return D ** 3 * np.pi * G * M / (4 * R ** 3) / 86400
 
 
+def centroid_step(t, lc, t0, dur, half=0.15, span=1.5):
+    """Largest step (median 0.15 d after minus before) in either raw centroid within dur/2+0.1 d of t0,
+    in units of the robust scatter of the same statistic elsewhere within +-1.5 d."""
+    near = np.where(np.abs(t - t0) < span)[0]
+    if len(near) < 40:
+        return np.nan
+    best = 0.0
+    for col in ("c1", "c2"):
+        c = lc[col].astype(float)[near]
+        tt = t[near]
+        ok = np.isfinite(c)
+        tt, c = tt[ok], c[ok]
+        steps, where = [], []
+        for k in range(len(tt)):
+            b = c[(tt >= tt[k] - half) & (tt < tt[k])]
+            a = c[(tt > tt[k]) & (tt <= tt[k] + half)]
+            if len(b) >= 4 and len(a) >= 4:
+                steps.append(np.median(a) - np.median(b)); where.append(tt[k])
+        if len(steps) < 20:
+            continue
+        steps, where = np.array(steps), np.array(where)
+        win = np.abs(where - t0) < dur / 2 + 0.1
+        rest = steps[~win]
+        if not win.any() or len(rest) < 10:
+            continue
+        s = 1.4826 * np.median(np.abs(rest - np.median(rest)))
+        if s > 0:
+            best = max(best, float(np.max(np.abs(steps[win] - np.median(rest))) / s))
+    return best
+
+
 def lc_checks(row, lc, flat_cache={}):
     """Centroid, background, dump and per-transit checks around a signal."""
     tic = int(row["tic"])
@@ -174,6 +206,8 @@ def lc_checks(row, lc, flat_cache={}):
         if near.sum() > 10:
             bump = pd.Series(flat[near]).rolling(5, center=True, min_periods=3).median().max() - 1
             out["bump_ratio"] = float(bump / row["depth"]) if row["depth"] > 0 else np.nan
+        # pointing jumps: an abrupt, lasting centroid step at the dip (a transit's shift goes away again)
+        out["cen_step_sigma"] = centroid_step(t, lc, row["t0"], dur)
     if row["kind"] == "periodic":
         # out-of-transit flatness of the fold: a transit is a box, variability is a wave
         ph = ((t - row["t0"]) / row["period"] + 0.5) % 1 - 0.5
@@ -381,6 +415,9 @@ def main(argv=None):
             br = r.get("bump_ratio", np.nan)
             if pd.notna(br) and br > 1.0:
                 f.append("brightening next to dip (moving object or flare)")
+            cs = r.get("cen_step_sigma", np.nan)
+            if pd.notna(cs) and cs > CEN_STEP_MAX:
+                f.append("centroid jumps during dip (pointing jump)")
             if r.get("n_strong_dips_star", 0) >= 4:
                 f.append("many dips on this star (systematics or variability)")
             if r.get("n_other_stars_same_time", 0) >= 3:
@@ -392,7 +429,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var", "bump_ratio", "bkg_change", "sec_scan_depth", "sec_scan_sigma", "sec_scan_phase",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var", "bump_ratio", "bkg_change", "cen_step_sigma", "sec_scan_depth", "sec_scan_sigma", "sec_scan_phase",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")
