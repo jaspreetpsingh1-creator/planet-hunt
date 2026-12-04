@@ -201,3 +201,29 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
 - 480 ppm dips every 2.93211 d (S/N 35, 228 transits), 15 sigma centroid shift. VSX lists KELT KS20C010842,
   an Algol-type eclipsing binary with P = 2.932 d, 78" away: its eclipses leak into this star's aperture.
   The cross-check now also flags a same-period VSX star within 2' as "blend of a known nearby signal".
+
+## TIC 219892238: likely uncatalogued eclipsing binary (2026-12-04)
+
+- Tmag 11.9, 0.92 Rsun, Gaia DR3 1633848753887304704 (RUWE 1.14, parallax 3.43 mas), northern CVZ.
+- 4.9% deep, 6 h eclipses every 34.4959 d (T0 = BTJD 1694.5 region; 29 eclipses), S/N ~1000. Odd = even
+  (45,114 vs 44,867 +- 66 ppm); no secondary at phase 0.5 (< 100 ppm). Long ingress/egress.
+- Difference images: on the target (0.9" +- 0.7").
+- Rp/R* ~ 0.22, i.e. ~2 Jupiter radii: too large for a planet on a 34-day orbit; most likely a low-mass
+  star (an "EBLM"-type binary, whose faint secondary eclipse would be hidden in TESS). A brown dwarf or
+  inflated giant planet is unlikely but only radial velocities can tell.
+- Not a TOI/CTOI, nothing on ExoFOP; not in VSX, the TESS EB catalog (2-min targets only), or Gaia DR3
+  eclipsing binaries/variability. Probably uncatalogued because it was only observed in FFIs.
+
+## TIC 142145170: candidate, not found in any catalog (2026-12-04)
+
+- Tmag 11.8, 0.93 Rsun. P = 17.1013 d, 640 ppm, 4.05 h, S/N 16.0, 38 transits, significant in 7 of 8
+  observing blocks; odd/even 672 / 602 +- 55 ppm; no secondary; SPOC centroid shift 2.2 sigma.
+- Difference images: (-0.9 +- 1.5, -0.4 +- 2.5)" from target. Rp ~ 2.6 Earth radii.
+- Nothing on ExoFOP; not in TOI, CTOI, TESS EB, VSX, Gaia variability/EB, DIAmante or Olmschenk+ 2021.
+
+## TIC 235685318 and TIC 373596086: weak candidates (2026-12-04)
+
+- 235685318: P = 13.0198 d, 380 ppm, 1.5 h (a central transit would last ~4 h on this 1.15 Rsun star),
+  S/N 12.1; dip on target (1.0" +- 2"). Short duration and scattered per-transit depths: weak.
+- 373596086: P = 29.1641 d, 510 ppm, S/N 10.4, in the LMC bar (56 Gaia stars could mimic it, nearest 5");
+  dip 5.7" +- 3" from target. Weak.

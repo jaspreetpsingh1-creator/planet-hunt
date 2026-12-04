@@ -13,3 +13,7 @@ tic,verdict,note
 140969122,,"Weak candidate (S/N 10.7). Dip within ~3"" of target, but several faint stars 5-7"" away could be eclipsing binaries; duration (2.6 h) short for this star (4.6 h central). Not on ExoFOP or in any catalog checked"
 350143656,,"Candidate. Per-sector difference images: dip 3.0"" +- 1.5"" from target; G=16.8 star 10"" away (needs 4.3% eclipse) is ~4 sigma from the dip position. SPOC odd/even agree (856 vs 1000 +- 100 ppm). Only 2 observing blocks. Not on ExoFOP or in any catalog checked"
 388128294,rejected by hand: scattered light,"13 h dip exactly while the background rises sharply (scattered light)"
+219892238,large companion: likely uncatalogued EB,"4.9% eclipses every 34.496 d on the target itself (difference images 0.9"" +- 0.7""), no secondary, odd = even: ~2 Jupiter radii, too big for a planet at this period; most likely a low-mass star (EB). Not on ExoFOP, VSX, TESS EB or Gaia DR3 EB catalogs"
+142145170,,"Candidate. Dip on target (difference images 1.0"" +- 2""); odd/even agree; seen in 7 of 8 observing blocks. Not on ExoFOP or in any catalog checked"
+235685318,,"Weak candidate (S/N 12, 380 ppm). Dip on target (1.0"" +- 2""), but 1.5 h duration is very short for this 1.15 Rsun star (grazing or a blend); per-transit depths scattered. Not on ExoFOP or in any catalog checked"
+373596086,,"Weak candidate (S/N 10.4) in the crowded LMC bar: dip 5.7"" +- 3"" from target, consistent, but faint stars within a few arcsec cannot be excluded. Not on ExoFOP or in any catalog checked"
