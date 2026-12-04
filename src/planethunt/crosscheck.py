@@ -115,6 +115,10 @@ def check(row, known):
         sep = c.separation(vc).arcsec
         res["vsx"] = "; ".join(f"{n} ({t}{', P=' + format(p, '.4g') + ' d' if pd.notna(p) else ''}) at {s:.0f}\""
                                for n, t, p, s in zip(vsx["Name"], vsx["Type"], vsx["Period"], sep))
+        if pd.notna(P) and P > 0:
+            for n, kp, s_ in zip(vsx["Name"], pd.to_numeric(vsx["Period"], errors="coerce"), sep):
+                if pd.notna(kp) and kp > 0 and min(abs(P / kp - m) for m in (0.5, 1, 2)) < 0.01:
+                    res["same_period_known"] = "; ".join(x for x in (res["same_period_known"], f"VSX {n} at {s_:.0f}\" has the same period") if x)
     sb = simbad(c)
     if sb is None:
         res["simbad"] = "unavailable"

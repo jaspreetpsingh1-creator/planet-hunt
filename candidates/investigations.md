@@ -195,3 +195,9 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
 
 - Single 13 h, 4100 ppm dip exactly as the background rises sharply: scattered light. Vetting now flags
   single dips where the background changes by more than 25% of its median during the dip.
+
+## TIC 374860586 (2026-12-04)
+
+- 480 ppm dips every 2.93211 d (S/N 35, 228 transits), 15 sigma centroid shift. VSX lists KELT KS20C010842,
+  an Algol-type eclipsing binary with P = 2.932 d, 78" away: its eclipses leak into this star's aperture.
+  The cross-check now also flags a same-period VSX star within 2' as "blend of a known nearby signal".
