@@ -163,6 +163,10 @@ def lc_checks(row, lc, flat_cache={}):
             meds = np.array([np.median(flat[w][b == k]) for k in np.unique(b) if (b == k).sum() >= 3])
             if len(meds) >= 6:
                 out["local_var"] = float(1.4826 * np.median(np.abs(meds - np.median(meds))))
+        # scattered light switching on/off during the dip
+        wd = np.isfinite(bkg_all) & (np.abs(t - row["t0"]) < dur)
+        if wd.sum() > 5 and bkg_med > 0:
+            out["bkg_change"] = float((np.nanmax(bkg_all[wd]) - np.nanmin(bkg_all[wd])) / bkg_med)
         # moving objects (asteroids) crossing the aperture make a bump next to a dip
         near = ok & (np.abs(t - row["t0"]) < 1.0) & (np.abs(t - row["t0"]) > dur / 2)
         if near.sum() > 10:
@@ -320,6 +324,9 @@ def main(argv=None):
             lv = r.get("local_var", np.nan)
             if pd.notna(lv) and lv > 0 and r["depth"] < 4 * lv:
                 f.append("dip no deeper than nearby variability")
+            bc = r.get("bkg_change", np.nan)
+            if pd.notna(bc) and bc > 0.25:
+                f.append("background changing during dip (scattered light)")
             br = r.get("bump_ratio", np.nan)
             if pd.notna(br) and br > 1.0:
                 f.append("brightening next to dip (moving object or flare)")
@@ -334,7 +341,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var", "bump_ratio",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var", "bump_ratio", "bkg_change",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")

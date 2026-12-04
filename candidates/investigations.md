@@ -178,3 +178,20 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
 
 - Single 1.2% dip 0.7 d after the sector start while scattered light fades, with a bump in the background
   at the same moment; sharp ingress and slow egress. A known EB (P = 4.67 d) is 58" away. Rejected.
+
+## TIC 350143656: candidate, not found in any catalog (2026-12-04)
+
+- Tmag 12.2, Teff 5130 K, 0.79 Rsun, 0.86 Msun, 230 pc.
+- **Signal:** P = 16.85151 d, T0 = BTJD 1335.791, depth 930 ppm, duration 2.55 h, S/N 13.1, 32 transits,
+  significant in both observing blocks with data. Rp ~ 2.6 Earth radii. Central-transit duration would be
+  3.9 h, so impact parameter ~0.75.
+- SPOC odd/even depths 856 +- 100 and 1000 +- 100 ppm (agree). Crude TESSCut 1-px photometry gives
+  707 vs 1152 ppm, which would be ~4 sigma: noted as a caution (EB at 2P not fully excluded).
+- **Location:** SPOC centroid shift 1.0 sigma. Per-sector difference images: (-2.5 +- 1.8, +1.7 +- 1.1)".
+  The only neighbour bright enough within 18" (G = 16.8 at 10", needs a 4.3% eclipse) is ~4 sigma away.
+- Nothing on ExoFOP; not in TOI, CTOI, TESS EB, VSX, Gaia variability/EB, DIAmante or Olmschenk+ 2021.
+
+## TIC 388128294 (2026-12-04)
+
+- Single 13 h, 4100 ppm dip exactly as the background rises sharply: scattered light. Vetting now flags
+  single dips where the background changes by more than 25% of its median during the dip.

@@ -11,3 +11,5 @@ tic,verdict,note
 30194759,not found in catalogs,"Candidate. Per-sector difference images: dip 3.4"" +- 1.4"" from target; a G=18.8 star 2.9"" away (would need a 51% eclipse) cannot be fully excluded. The RR Lyrae 16"" away (P=0.59 d) cannot make 13.9 d box dips. Not on ExoFOP"
 309616710,,"Strong candidate. Per-sector difference images: dip 3.4"" +- 1.5"" from target; only neighbour within 35"" (G=19.3 at 7"") would need a 48% eclipse. Duration fits the star. Not on ExoFOP or in any catalog checked"
 140969122,,"Weak candidate (S/N 10.7). Dip within ~3"" of target, but several faint stars 5-7"" away could be eclipsing binaries; duration (2.6 h) short for this star (4.6 h central). Not on ExoFOP or in any catalog checked"
+350143656,,"Candidate. Per-sector difference images: dip 3.0"" +- 1.5"" from target; G=16.8 star 10"" away (needs 4.3% eclipse) is ~4 sigma from the dip position. SPOC odd/even agree (856 vs 1000 +- 100 ppm). Only 2 observing blocks. Not on ExoFOP or in any catalog checked"
+388128294,rejected by hand: scattered light,"13 h dip exactly while the background rises sharply (scattered light)"
