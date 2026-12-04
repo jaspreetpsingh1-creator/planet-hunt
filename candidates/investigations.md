@@ -385,3 +385,11 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
 
 - Single "dip" at BTJD 1973.47 sits at the start of a sector where the raw flux drifts by 25% under a strong,
   falling background, with similar dips about 2 d later that follow the centroid. Rejected (scattered light).
+
+## TIC 55479421 (2026-12-04)
+
+- P = 16.427 d, 1080 ppm, only 1.5 h long where a central transit of this 1.06 Rsun star would last ~4.5 h.
+  Crowded field (G = 16.3-18.6 stars at 6-16"). diffcen detects the dimming in only 9 of 28 sectors and the null
+  ephemeris shows the same ~5" offset (crowding bias), so the location is not constrained well enough: the G = 17.4
+  star at 12.6" is excluded at only 3 sigma and would need an ~8% eclipse. Not the nearby EB TIC 55478376
+  (different period). Possible blend (unresolved).
