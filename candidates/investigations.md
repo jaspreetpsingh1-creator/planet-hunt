@@ -342,3 +342,14 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   ~11 Earth radii the depth suggests. No secondary. Dimming 3.2" from the target (within the systematic
   floor), 73 sigma from the brighter G=12.4 star at 54". Gaia RUWE 4.9. Most likely an uncatalogued
   eclipsing binary; not in the TESS EB, Gaia EB or VSX catalogs.
+
+## TIC 38680704 and TIC 233060086 (2026-12-04)
+
+- 38680704: Tmag 10.8, F star (6370 K, 1.44 Rsun). P = 26.1705 d, 324 ppm, 6 h, ~2.8 Earth radii if on target,
+  31 transits in all 3 data blocks (S/N 15.7). diffcen over 45 sectors detects the dimming in 30 of 43 sectors
+  with a transit (median box S/N 7.9) and puts it 0.5" from the target (0.2 sigma; null 3.2"). The nearest
+  neighbour (G = 14.9, 3.7 mag fainter, 53") is excluded at >15 sigma. Gaia RUWE 0.84 (no sign of a companion).
+  Odd/even 368 vs 285 ppm, about 2 sigma: worth watching but not significant. Not on ExoFOP or in any catalog
+  checked. Good candidate.
+- 233060086: single "dip" at BTJD 1980.12 in a noisy stretch with many low outliers, background spikes and a deeper
+  dip-like feature 1.6 d later. Rejected (data quality).
