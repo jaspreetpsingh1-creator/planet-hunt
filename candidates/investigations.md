@@ -329,3 +329,16 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   centroid, and a blend's shift reverses at egress, while a pointing jump persists. Calibration on all 335
   single signals: the two known pointing jumps score 18.7 and 11.5; every single-transit candidate scores
   4.7 or less; the highest other passing signal scores 6.1.
+
+## TIC 349522732 and TIC 441741446 (2026-12-04)
+
+- 349522732: Tmag 12.3, 0.99 Rsun, near the southern continuous viewing zone. P = 8.82171 d, 889 ppm,
+  ~3.2 Earth radii if on target, 48 transits, all 5 data blocks detect it, odd/even consistent (928 vs
+  855 +- 74 ppm), no secondary. diffcen over 45 sectors: dimming 0.3" from the target (0.1 sigma; null
+  2.5"), 9.2 sigma from the G=17.8 star at 21". Gaia RUWE 2.8 suggests a companion; if so the depth is
+  diluted and the object is larger. Not on ExoFOP or in any catalog checked. Good candidate.
+- 441741446: Tmag 12.1, northern continuous viewing zone. 1.2% eclipse every 18.8266 d, V-shaped and only
+  ~2.5 h long where a central transit would last ~5 h, so it is grazing and the companion is larger than the
+  ~11 Earth radii the depth suggests. No secondary. Dimming 3.2" from the target (within the systematic
+  floor), 73 sigma from the brighter G=12.4 star at 54". Gaia RUWE 4.9. Most likely an uncatalogued
+  eclipsing binary; not in the TESS EB, Gaia EB or VSX catalogs.
