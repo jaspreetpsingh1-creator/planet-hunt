@@ -380,3 +380,8 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   once, so the two cannot be separated from TESS alone. No centroid shift in either eclipse. Not in VSX, the
   Gaia DR3 EB catalog or the TESS EB catalog. Not a planet candidate, but an uncatalogued long-period
   eclipsing binary worth noting.
+
+## TIC 198206942 (2026-12-04)
+
+- Single "dip" at BTJD 1973.47 sits at the start of a sector where the raw flux drifts by 25% under a strong,
+  falling background, with similar dips about 2 d later that follow the centroid. Rejected (scattered light).
