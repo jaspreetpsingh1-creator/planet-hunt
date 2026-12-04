@@ -253,3 +253,26 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
 - Tmag 12.2, 0.87 Rsun. One 4 h, 6700 ppm dip at BTJD 1918.14 (S/N 11), quiet and slowly declining
   background, no dump nearby, small centroid shift (4.3 sigma, 0.12 px). ~7.7 Earth radii if on target.
   V-shaped, so a grazing eclipsing binary is possible. Nothing on ExoFOP or in the catalogs checked.
+
+## TIC 233238923: blend from an uncatalogued eclipsing binary, TIC 233238925 (2026-12-04)
+
+- 1100 ppm V-shaped dips every 11.6556 d (S/N 52, 82 transits) on TIC 233238923 (Tmag 10.8, 1.22 Rsun);
+  2.55 h, much shorter than a central transit (~4.5 h). Centroid shift 10 sigma.
+- `diffcen.py`: dimming 11" N of the target (3.9 sigma; null 1.1"). Per-sector difference images
+  (`diffimg.py`): (-10.8, +25.8)". That is **TIC 233238925** (Tmag 16.3, G = 17.1) at (-10.1, +29.8)".
+- Photometry on TIC 233238925: 0.60% (62 sigma) in a pixel shared with the bright target, ~25% undiluted;
+  odd 0.48% / even 0.77%, so an EB with P ~ 23.3112 d and unequal eclipses.
+- Not in VSX, Gaia DR3 EB/variability, TESS EB, TOI/CTOI: **another uncatalogued eclipsing binary**.
+
+## TIC 38760164: single-transit candidate (2026-12-04)
+
+- Tmag 12.6, 0.81 Rsun, a spotted rotator. Flat-bottomed 1.5% dip, ~5 h, at BTJD 1510.43 (S/N 16.4);
+  no centroid shift; quiet background. ~10 Earth radii: giant-planet-sized, or an eclipsing binary.
+- Another 1.1% dip at BTJD 1659.99 lasts only ~2.5 h with few points, so it is probably not the same body.
+- Nothing on ExoFOP.
+
+## TIC 459982800 and TIC 140969780 (2026-12-04)
+
+- 459982800 (P = 8.003 d, 750 ppm in SPOC): not seen in the TESSCut pixel boxes; TESSCut photometry gives
+  354 +- 53 ppm with very unequal odd/even. Rejected as unconfirmed.
+- 140969780 (P = 23.321 d, 935 ppm, S/N 11.5, 2 blocks): dip on target, crowded LMC-edge field. Weak.

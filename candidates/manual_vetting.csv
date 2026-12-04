@@ -20,3 +20,7 @@ tic,verdict,note
 233060199,blend: uncatalogued EB nearby,"Dip comes from TIC 233060202 (43"" away; same position in all 36 sectors): 9.6% eclipses (1400 sigma), odd 9.9% / even 9.5%, so true P ~37.12 d. Gaia/VSX list it only as a rotational variable; not in any EB catalog"
 199632879,,"Weak candidate (S/N 12). Dip 4.3"" +- 1.5"" from target (null test 2.7""), consistent; the star is a catalogued spotted rotator. Not on ExoFOP or in any planet/EB catalog checked"
 229760291,,"Single-transit candidate: one clean 4 h, 0.67% dip (BTJD 1918.14) with a quiet background; ~7.7 Earth radii; V-shaped, so an EB is possible. Not on ExoFOP or in any catalog checked"
+233238923,blend: uncatalogued EB nearby,"Dip comes from TIC 233238925 (Tmag 16.3, 31"" N): 0.6% diluted eclipses (62 sigma, ~25% undiluted), odd 0.48% / even 0.77%, so an EB with P ~23.31 d. Not in any catalog checked"
+459982800,rejected by hand: doubtful signal,"Not detected in TESSCut pixel boxes (median per-sector S/N -0.3); TESSCut photometry gives 354 ppm with odd 651 / even 52 ppm. Signal not confirmed"
+140969780,,"Weak candidate (S/N 11.5, only 2 observing blocks) in a crowded field near the LMC (35 stars could mimic it); dip on target (0.8"" +- 1.8""). Not on ExoFOP or in any catalog checked"
+38760164,,"Single-transit candidate: a flat-bottomed 1.5% dip, ~5 h, at BTJD 1510.43 (~10 Earth radii, giant-planet size, or an EB); no centroid shift. A second 1.1% dip at BTJD 1659.99 is much shorter (2.5 h), so probably unrelated. Star is a spotted rotator. Not on ExoFOP"
