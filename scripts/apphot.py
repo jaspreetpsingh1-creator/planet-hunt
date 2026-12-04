@@ -29,7 +29,7 @@ for f in sorted(glob.glob(d + "/*.fits")):
     tr = s.rolling(pd.Timedelta(days=1.5), center=True, min_periods=5).median().to_numpy()
     T.append(t); F.append(lc / tr); S.append(np.full(len(t), int(f.split("tess-s")[1][:4])))
 t = np.concatenate(T); f = np.concatenate(F)
-ok = np.isfinite(f) & (np.abs(f - 1) < 6 * 1.4826 * np.nanmedian(np.abs(f - 1))); t, f = t[ok], f[ok]  # clip outliers (scattered light)
+ok = np.isfinite(f) & (f - 1 < 6 * 1.4826 * np.nanmedian(np.abs(f - 1))) & (f > 0.5); t, f = t[ok], f[ok]  # clip upward outliers (scattered light) only, keep dips
 x = (((t - t0) / P + 0.5) % 1 - 0.5) * P
 i = np.abs(x) < dur / 2
 o = (np.abs(x) > dur) & (np.abs(x) < 3 * dur)

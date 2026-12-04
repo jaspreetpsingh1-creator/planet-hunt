@@ -227,3 +227,29 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
   S/N 12.1; dip on target (1.0" +- 2"). Short duration and scattered per-transit depths: weak.
 - 373596086: P = 29.1641 d, 510 ppm, S/N 10.4, in the LMC bar (56 Gaia stars could mimic it, nearest 5");
   dip 5.7" +- 3" from target. Weak.
+
+## TIC 233060199: blend from an uncatalogued eclipsing binary, TIC 233060202 (2026-12-04)
+
+- 1.1% V-shaped dips every 18.5608 d on TIC 233060199 (Tmag 11.3), but per-sector depths range from
+  0.5% to 2.4% and the centroid shift is 126 sigma: classic contamination.
+- Per-sector difference images put the dimming at (-34.7, -25.7)" in all 36 sectors (scatter ~2"):
+  **TIC 233060202** (Tmag 11.9, 1.05 Rsun, Gaia DR3 1436554380262396544), 43" away.
+- Aperture photometry on TIC 233060202: 9.6% eclipses (1400 sigma), odd 9.9% / even 9.5% (differ by
+  ~30 sigma), so the true period is probably 37.1216 d with two nearly equal eclipses.
+- VSX and Gaia DR3 list TIC 233060202 only as a rotational variable (ROT); it is not in the TESS EB or
+  Gaia DR3 EB catalogs, and nothing is on ExoFOP. **Uncatalogued eclipsing binary.**
+- `apphot.py` fix: the outlier clip now removes only upward outliers (it had been cutting deep eclipses).
+  Re-measured TIC 229738803: 1.22% (was 1.20%), unchanged conclusion.
+
+## TIC 199632879: weak candidate (2026-12-04)
+
+- Tmag 12.7, Teff 4630 K, 0.78 Rsun; a catalogued spotted rotator (Gaia DR3 ROT). P = 25.8025 d,
+  1460 ppm, 2.55 h, S/N 12.2, 24 transits in 3 of 4 blocks; odd/even 1415 / 1499 +- 173 ppm.
+  Rp ~ 3.2 Earth radii. Difference images: 4.3" +- 1.5" from target (null 2.7"): consistent.
+- Nothing on ExoFOP; not in TOI, CTOI, TESS EB, Gaia EB, DIAmante or Olmschenk+ 2021.
+
+## TIC 229760291: single-transit candidate (2026-12-04)
+
+- Tmag 12.2, 0.87 Rsun. One 4 h, 6700 ppm dip at BTJD 1918.14 (S/N 11), quiet and slowly declining
+  background, no dump nearby, small centroid shift (4.3 sigma, 0.12 px). ~7.7 Earth radii if on target.
+  V-shaped, so a grazing eclipsing binary is possible. Nothing on ExoFOP or in the catalogs checked.

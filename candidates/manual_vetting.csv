@@ -17,3 +17,6 @@ tic,verdict,note
 142145170,,"Candidate. Dip on target (difference images 1.0"" +- 2""); odd/even agree; seen in 7 of 8 observing blocks. Not on ExoFOP or in any catalog checked"
 235685318,,"Weak candidate (S/N 12, 380 ppm). Dip on target (1.0"" +- 2""), but 1.5 h duration is very short for this 1.15 Rsun star (grazing or a blend); per-transit depths scattered. Not on ExoFOP or in any catalog checked"
 373596086,,"Weak candidate (S/N 10.4) in the crowded LMC bar: dip 5.7"" +- 3"" from target, consistent, but faint stars within a few arcsec cannot be excluded. Not on ExoFOP or in any catalog checked"
+233060199,blend: uncatalogued EB nearby,"Dip comes from TIC 233060202 (43"" away; same position in all 36 sectors): 9.6% eclipses (1400 sigma), odd 9.9% / even 9.5%, so true P ~37.12 d. Gaia/VSX list it only as a rotational variable; not in any EB catalog"
+199632879,,"Weak candidate (S/N 12). Dip 4.3"" +- 1.5"" from target (null test 2.7""), consistent; the star is a catalogued spotted rotator. Not on ExoFOP or in any planet/EB catalog checked"
+229760291,,"Single-transit candidate: one clean 4 h, 0.67% dip (BTJD 1918.14) with a quiet background; ~7.7 Earth radii; V-shaped, so an EB is possible. Not on ExoFOP or in any catalog checked"
