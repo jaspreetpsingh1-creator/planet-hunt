@@ -138,3 +138,43 @@ known source TIC 229738803. Uncertainty is estimated from random halves of the s
 - **Prior work:** nothing on ExoFOP; not in TOI, CTOI, confirmed planets, TESS EBs, VSX, Gaia DR3
   variability or EB catalogs, DIAmante or Olmschenk+ 2021.
 - **Status:** one of the strongest candidates so far.
+
+## Correction: locating shallow signals (2026-12-04)
+
+The stacked-map numbers quoted above for TIC 350861890, 30194759 and 237208720 ("within ~1-4 arcsec",
+"peaks ~22 arcsec SW") were not reliable. A null test (same analysis with the ephemeris shifted to times
+with no transit) gave centroids just as close to the target and map peaks larger than the real ones: the
+positive-pixel centroid is pulled toward the star by noise, and short windows hit scattered-light events.
+
+Replaced by `scripts/diffcen.py`: per-sector difference-image centroid in a 3x3 pixel box around the
+target (as in the TESS pipeline's data validation), median over sectors with error from the sector scatter,
+plus a null ephemeris. The real signals are clearly present in the box (median per-sector S/N 4.7-6.6,
+null ~1). Offsets measured (null offsets are themselves 1-3", so ~2-3" is the floor):
+
+| TIC | dimming offset from target | null offset | note |
+|---|---|---|---|
+| 350861890 | (-3.6 +- 1.3, -3.8 +- 2.4)" = 5.2" | 2.2" | neighbours at 17-19" excluded at >8 sigma |
+| 30194759 | (+2.0 +- 1.6, -2.8 +- 1.2)" = 3.4" | 2.3" | G = 18.8 star at 2.9" only 3 sigma away |
+| 309616710 | (+3.2 +- 1.6, +1.2 +- 1.3)" = 3.4" | 3.1" | G = 19.3 star at 7" 3.3 sigma away (needs 48% eclipse) |
+| 140969122 | (-2.1 +- 2.0, +1.7 +- 1.4)" = 2.7" | 1.2" | faint stars at 5-7" not excluded |
+| 237208720 | (-0.8 +- 2.1, -4.4 +- 2.4)" = 4.5" | 2.8" | the faint star at 27" is 7 sigma away by this test |
+
+The box method cannot see a source well outside the box (for TIC 229738794 it reports "on target"
+although the 140-sigma eclipses are on a star 52" away), so the two EB blends found earlier stand: they
+rest on direct photometry of the neighbours, not on the stacked maps.
+
+**TIC 237208720 is downgraded from "likely blend" to "possible blend (unresolved)".** Its SPOC centroid
+shift (14 sigma, implying ~9") still argues for a nearby source.
+
+## TIC 140969122: weak candidate (2026-12-04)
+
+- Tmag 11.5, Teff 5280 K, 0.90 Rsun, 211 pc, near the LMC (crowded). P = 20.4204 d, T0 = BTJD 1341.986,
+  500 ppm, 2.55 h, S/N 10.7, 36 transits, 4 of 4 blocks; odd = even; no secondary. Rp ~ 2.2 Earth radii.
+- Duration short for a central transit (4.6 h): grazing, or an eclipsing binary among the several faint
+  Gaia stars 5-7" away (they would need 16-35% eclipses), which TESS cannot separate.
+- Nothing on ExoFOP; not in TOI, CTOI, TESS EB, VSX, Gaia variability/EB, DIAmante or Olmschenk+ 2021.
+
+## TIC 140801627 (2026-12-04)
+
+- Single 1.2% dip 0.7 d after the sector start while scattered light fades, with a bump in the background
+  at the same moment; sharp ingress and slow egress. A known EB (P = 4.67 d) is 58" away. Rejected.

@@ -1,12 +1,20 @@
-"""Stacked difference imaging for shallow periodic signals (TESSCut cubes).
+"""WARNING: for shallow signals (< ~1000 ppm) the null test shows these map statistics are dominated by
+systematics in short windows; use diffcen.py for locating shallow signals. Fine for deep, strong signals.
+
+Stacked difference imaging for shallow periodic signals (TESSCut cubes), with a null test.
 
 Each sector's in-minus-out-of-transit image is placed on a common sky grid (arcsec offsets from the
-target), so rotation between sectors gives sub-pixel information. Compares the location of the
-dimming (difference map) with the location of the light (out-of-transit image, scaled by depth).
+target), so rotation between sectors gives sub-pixel information. The same is done at NULL phases
+(the ephemeris shifted by fractions of the period, where there is no transit) to measure how much the
+statistics scatter from noise alone.
 
-Usage: diffstack.py <dir> ra dec P t0 dur_h [extra_star_ra,dec ...]
-Prints the centroid of the stacked difference map and of the scaled direct image, and the fraction of
-the dimming that a model "dip on the target only" explains.
+Statistics use the SIGNED difference map (noise averages to zero), within 40" of the target:
+  S0 = sum D           (total dimming near the target)
+  Sx, Sy = sum D * x, sum D * y   (first moments)
+Centroid = (Sx/S0, Sy/S0); its error = scatter of the null Sx, Sy divided by S0.
+Detection significance = S0 / scatter of null S0.
+
+Usage: diffstack.py <dir> ra dec P t0 dur_h [star_ra,star_dec ...]
 """
 import glob
 import sys
@@ -20,11 +28,28 @@ import astropy.units as u
 d, ra, dec, P, t0, dur = sys.argv[1], *map(float, sys.argv[2:7])
 dur /= 24
 tgt = SkyCoord(ra * u.deg, dec * u.deg)
-G = np.arange(-84, 85, 6.0)  # sky grid, arcsec
+G = np.arange(-84, 85, 6.0)
 gx, gy = np.meshgrid(G, G)
-KS = 12.0  # kernel sigma (arcsec)
-num_d = np.zeros_like(gx); num_i = np.zeros_like(gx); wsum = np.zeros_like(gx)
-pts = []
+KS = 12.0
+SHIFTS = [0.0] + [round(x, 3) for x in np.linspace(0.12, 0.88, 20) if abs(x - 0.5) > 0.03]  # first = real
+num = np.zeros((len(SHIFTS),) + gx.shape)
+wsum = np.zeros(gx.shape)
+img_num = np.zeros(gx.shape)
+nsec = 0
+
+
+def diff_image(t, fl, t0s):
+    x = (((t - t0s) / P + 0.5) % 1 - 0.5) * P
+    n = np.round((t - t0s) / P)
+    out = []
+    for e in np.unique(n[np.abs(x) < dur / 2]):
+        i = (n == e) & (np.abs(x) < dur / 2)
+        o = (n == e) & (np.abs(x) > dur) & (np.abs(x) < 3 * dur)
+        if i.sum() >= 2 and o.sum() >= 6:
+            out.append(np.median(fl[o], axis=0) - np.median(fl[i], axis=0))
+    return out
+
+
 for f in sorted(glob.glob(d + "/*.fits")):
     with fits.open(f) as h:
         tab = h[1].data
@@ -34,60 +59,54 @@ for f in sorted(glob.glob(d + "/*.fits")):
     t, fl = t[ok], fl[ok]
     if len(t) < 100:
         continue
-    x = (((t - t0) / P + 0.5) % 1 - 0.5) * P
-    n = np.round((t - t0) / P)
-    diffs = []
-    for e in np.unique(n[np.abs(x) < dur / 2]):
-        i = (n == e) & (np.abs(x) < dur / 2)
-        o = (n == e) & (np.abs(x) > dur) & (np.abs(x) < 3 * dur)
-        if i.sum() >= 2 and o.sum() >= 6:
-            diffs.append(np.median(fl[o], axis=0) - np.mean(fl[i], axis=0))
-    if not diffs:
-        continue
-    D = np.mean(diffs, axis=0)
-    img = np.median(fl, axis=0)
-    img = img - np.median(img)  # crude background removal
-    ny, nx = D.shape
+    ny, nx = fl.shape[1:]
     yy, xx = np.mgrid[0:ny, 0:nx]
     sky = w.pixel_to_world(xx.ravel(), yy.ravel())
     dra, ddec = tgt.spherical_offsets_to(sky)
     dra = dra.arcsec; ddec = ddec.arcsec
     near = np.hypot(dra, ddec) < 110
-    # robust noise of D from pixels far from the target
     far = np.hypot(dra, ddec) > 120
-    sig = 1.4826 * np.median(np.abs(D.ravel()[far] - np.median(D.ravel()[far]))) if far.any() else np.std(D)
-    wt = len(diffs) / max(sig, 1e-9) ** 2
-    for px, py, dv, iv in zip(dra[near], ddec[near], D.ravel()[near], img.ravel()[near]):
-        k = np.exp(-0.5 * ((gx - px) ** 2 + (gy - py) ** 2) / KS**2)
-        num_d += wt * k * dv; num_i += wt * k * iv; wsum += wt * k
-    pts.append(f)
+    K = np.exp(-0.5 * ((gx[None] - dra[near][:, None, None]) ** 2 + (gy[None] - ddec[near][:, None, None]) ** 2) / KS**2)
+    Ds = []
+    for s in SHIFTS:
+        Ds.append(diff_image(t, fl, t0 + s * P))
+    if not Ds[0]:
+        continue
+    D0 = np.median(Ds[0], axis=0).ravel()
+    sig = 1.4826 * np.median(np.abs(D0[far] - np.median(D0[far]))) if far.any() else np.std(D0)
+    wt = len(Ds[0]) / max(sig, 1e-9) ** 2
+    wsum += wt * K.sum(0)
+    img = np.median(fl, axis=0).ravel()
+    img = img - np.median(img)
+    img_num += wt * np.tensordot(img[near], K, axes=1)
+    for k, dl in enumerate(Ds):
+        if dl:
+            num[k] += wt * np.tensordot(np.median(dl, axis=0).ravel()[near], K, axes=1)
+    nsec += 1
 
-Dm = num_d / np.maximum(wsum, 1e-30)
-Im = num_i / np.maximum(wsum, 1e-30)
-# scale the direct image so that it carries the same total dimming within 40"
+M = num / np.maximum(wsum, 1e-30)
+I = img_num / np.maximum(wsum, 1e-30)
 r = np.hypot(gx, gy)
 core = r < 40
-scale = Dm[core].sum() / Im[core].sum()
-Is = Im * scale
-
-
-def cen(m):
-    mm = np.clip(m, 0, None) * (r < 60)
-    return (mm * gx).sum() / mm.sum(), (mm * gy).sum() / mm.sum()
-
-
-cd, ci = cen(Dm), cen(Is)
-pk = np.unravel_index(np.argmax(Dm * (r < 80)), Dm.shape)
-print(f"sectors used: {len(pts)}")
-print(f"difference-map centroid (dRA, dDec arcsec): {cd[0]:+.1f} {cd[1]:+.1f}")
-print(f"direct-image centroid             : {ci[0]:+.1f} {ci[1]:+.1f}")
-print(f"offset of dimming from light      : {np.hypot(cd[0]-ci[0], cd[1]-ci[1]):.1f} arcsec")
-print(f"peak of difference map            : {gx[pk]:+.0f} {gy[pk]:+.0f}")
-resid = Dm - Is
-print(f"residual (diff - scaled image) rms within 60\": {np.std(resid[r < 60]):.3g}  vs diff peak {Dm[pk]:.3g}")
+S0 = (M * core).sum(axis=(1, 2)); Sx = (M * gx * core).sum(axis=(1, 2)); Sy = (M * gy * core).sum(axis=(1, 2))
+rstd = lambda a: 1.4826 * np.median(np.abs(a - np.median(a)))
+n0, nx_, ny_ = rstd(S0[1:]), rstd(Sx[1:]), rstd(Sy[1:])
+cx, cy = Sx[0] / S0[0], Sy[0] / S0[0]
+ex, ey = nx_ / abs(S0[0]), ny_ / abs(S0[0])
+Ic = ((I * gx * core).sum() / (I * core).sum(), (I * gy * core).sum() / (I * core).sum())
+print(f"sectors used: {nsec}")
+print(f"dimming near target: {S0[0] / n0:.1f} sigma above null (null S0 values: {np.round(S0[1:] / n0, 1).tolist()})")
+print(f"dimming centroid (dRA, dDec arcsec): {cx:+.1f} +- {ex:.1f}, {cy:+.1f} +- {ey:.1f}")
+print(f"light centroid                       : {Ic[0]:+.1f}, {Ic[1]:+.1f}")
+print(f"offset dimming - light: {np.hypot(cx - Ic[0], cy - Ic[1]):.1f} arcsec  "
+      f"({np.hypot((cx - Ic[0]) / ex, (cy - Ic[1]) / ey) / np.sqrt(2):.1f} sigma per axis, rms)")
+pk = np.unravel_index(np.argmax(M[0] * (r < 80)), M[0].shape)
+print(f"peak of real difference map: {gx[pk]:+.0f} {gy[pk]:+.0f}  (value {M[0][pk]:.3g}; null peaks within 80\": "
+      f"{np.round([np.max(m * (r < 80)) for m in M[1:]], 3).tolist()})")
 for s in sys.argv[7:]:
     sra, sde = map(float, s.split(","))
     o = tgt.spherical_offsets_to(SkyCoord(sra * u.deg, sde * u.deg))
-    print(f"star at {s}: offset {o[0].arcsec:+.1f} {o[1].arcsec:+.1f}")
-# crude bootstrap over sectors is expensive; report how centroid moves with half the sectors instead
-np.save(d.rstrip("/") + "_diffmap.npy", np.stack([Dm, Is]))
+    dx, dy = o[0].arcsec, o[1].arcsec
+    print(f"star at {s}: offset {dx:+.1f} {dy:+.1f}; distance from dimming centroid "
+          f"{np.hypot((cx - dx) / ex, (cy - dy) / ey) / np.sqrt(2):.1f} sigma per axis")
+np.save(d.rstrip("/") + "_diffmap.npy", np.concatenate([M, I[None]]))
