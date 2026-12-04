@@ -198,6 +198,29 @@ def lc_checks(row, lc, flat_cache={}):
                     n_sig += bool(e_ > 0 and d_ / e_ >= 3)
             out["blocks_with_data"] = n_blk
             out["blocks_3sigma"] = n_sig
+            # secondary eclipse anywhere in phase 0.15-0.85 (eccentric orbits put it away from 0.5)
+            phs = ((t - row["t0"]) / row["period"]) % 1
+            okp = np.isfinite(flat) & ~edge
+            base = np.median(flat[okp & (np.abs(x) > 2 * dur)])
+            sd = search.robust_std(flat[okp])
+            half = 0.5 * dur / row["period"]
+            best = (0.0, 0.0, np.nan)
+            # bin the fold at half the transit duration, then slide a 2-bin (one-duration) window
+            bw = max(half, 0.001)
+            nb = int(np.ceil(1 / bw))
+            fv = np.clip(flat[okp], base - 6 * sd, base + 6 * sd)
+            bi = np.minimum((phs[okp] / bw).astype(int), nb - 1)
+            ssum = np.bincount(bi, weights=fv, minlength=nb)
+            scnt = np.bincount(bi, minlength=nb).astype(float)
+            s2, c2 = ssum + np.roll(ssum, -1), scnt + np.roll(scnt, -1)
+            pcen = (np.arange(nb) + 1) * bw
+            sel = (pcen > 0.15) & (pcen < 0.85) & (c2 >= 10)
+            if sel.any():
+                d_ = base - s2[sel] / c2[sel]
+                sg = d_ / (sd / np.sqrt(c2[sel]))
+                k = int(np.argmax(sg))
+                best = (d_[k], sg[k], pcen[sel][k])
+            out["sec_scan_depth"], out["sec_scan_sigma"], out["sec_scan_phase"] = map(float, best)
             if len(med) >= 4:
                 nmin = min((idx == k).sum() for k in ks)
                 noise = 1.253 * search.robust_std(flat[w]) / np.sqrt(nmin)
@@ -303,6 +326,8 @@ def main(argv=None):
             de = np.hypot(r["depth_odd_err"], r["depth_even_err"])
             if de > 0 and dd / de > 3:
                 f.append("odd/even depth differ")
+            if (r.get("sec_scan_sigma", 0) > 7 and r.get("sec_scan_depth", 0) > 0.05 * r["depth"]):
+                f.append(f"secondary eclipse at phase {r.get('sec_scan_phase', np.nan):.2f}")
             if r["depth_phased_err"] > 0 and r["depth_phased"] / r["depth_phased_err"] > 3:
                 f.append("secondary eclipse")
             if r.get("n_nearby_same_period", 0) >= 1:
@@ -341,7 +366,7 @@ def main(argv=None):
     CANDS.parent.mkdir(exist_ok=True)
     cols = ["tic", "kind", "vet_status", "flags", "snr", "snr_median", "sde", "n_blocks", "n_blocks_detected", "period", "t0", "dur_h", "depth", "rp_re",
             "implied_period_d", "Tmag", "Teff", "rad", "ra", "dec", "nsec", "n_transits_seen",
-            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var", "bump_ratio", "bkg_change",
+            "cen_shift_sigma", "cen_offset_px", "bkg_jump_sigma", "bkg_ratio", "near_dump", "n_in_lc", "frac_low", "oot_amp", "oot_amp_sigma", "blocks_with_data", "blocks_3sigma", "local_var", "bump_ratio", "bkg_change", "sec_scan_depth", "sec_scan_sigma", "sec_scan_phase",
             "n_other_stars_same_time", "cdpp_1h_ppm"]
     cand = cand.sort_values(["vet_status", "snr"], ascending=[False, False])
     cand[[c for c in cols if c in cand]].to_csv(CANDS, index=False, float_format="%.6g")

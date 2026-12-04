@@ -276,3 +276,31 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
 - 459982800 (P = 8.003 d, 750 ppm in SPOC): not seen in the TESSCut pixel boxes; TESSCut photometry gives
   354 +- 53 ppm with very unequal odd/even. Rejected as unconfirmed.
 - 140969780 (P = 23.321 d, 935 ppm, S/N 11.5, 2 blocks): dip on target, crowded LMC-edge field. Weak.
+
+## Secondary-eclipse scan (2026-12-04)
+
+Vetting now scans phases 0.15-0.85 for a secondary eclipse (eccentric binaries put it away from phase
+0.5) and flags any dip > 7 sigma and > 5% of the primary depth. On the candidates so far the largest
+off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
+
+## TIC 233007823: eccentric eclipsing binary on the target (2026-12-04)
+
+- 3600 ppm, 1.5 h V-shaped eclipses every 17.4682 d (S/N 63), plus a 50-sigma secondary at phase 0.395,
+  83% as deep. Per-sector difference images put the dimming within ~3" of the target; no Gaia star within
+  14". An eccentric (grazing) eclipsing binary on TIC 233007823 or an unresolved companion. Not on ExoFOP,
+  not in VSX, the TESS EB catalog or Gaia DR3 EBs: **uncatalogued EB** (on the searched star itself).
+
+## TIC 55478372: blend from an uncatalogued eclipsing binary, TIC 55478376 (2026-12-04)
+
+- 3100 ppm dips every 19.8294 d with a secondary eclipse ~6 h after phase 0.5; centroid shift 27 sigma.
+- Per-sector difference images: dimming at (-33, -11)" in 35 sectors: **TIC 55478376** (Tmag 13.0,
+  0.82 Rsun, Gaia DR3 4663393065282296960), 35" away. Photometry there: 1.7% eclipses (188 sigma).
+- VSX/Gaia list TIC 55478376 only as a rotational variable (P = 9.598 d): **uncatalogued EB**.
+
+## TIC 233236594, 350520028 (single-transit candidates) and 357517171 (2026-12-04)
+
+- 233236594: Tmag 11.3, 1.12 Rsun. Flat-bottomed 9 h, 4700 ppm dip at BTJD 3621.00 (S/N 11.2), quiet
+  background, no centroid shift. ~8.4 Earth radii (Saturn-size) if on target; could be an EB.
+- 350520028: Tmag 11.6, 1.05 Rsun. 9 h, 3100 ppm dip at BTJD 1400.16 (S/N 9.6). Weak.
+- 357517171: dip no deeper than the star's variability. Rejected.
+- None of the three is on ExoFOP or in the catalogs checked.

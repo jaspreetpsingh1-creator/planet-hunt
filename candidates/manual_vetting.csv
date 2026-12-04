@@ -24,3 +24,7 @@ tic,verdict,note
 459982800,rejected by hand: doubtful signal,"Not detected in TESSCut pixel boxes (median per-sector S/N -0.3); TESSCut photometry gives 354 ppm with odd 651 / even 52 ppm. Signal not confirmed"
 140969780,,"Weak candidate (S/N 11.5, only 2 observing blocks) in a crowded field near the LMC (35 stars could mimic it); dip on target (0.8"" +- 1.8""). Not on ExoFOP or in any catalog checked"
 38760164,,"Single-transit candidate: a flat-bottomed 1.5% dip, ~5 h, at BTJD 1510.43 (~10 Earth radii, giant-planet size, or an EB); no centroid shift. A second 1.1% dip at BTJD 1659.99 is much shorter (2.5 h), so probably unrelated. Star is a spotted rotator. Not on ExoFOP"
+357517171,rejected by hand: variability,"Single 0.8% dip no deeper than the star's own wiggles in the days before"
+233236594,,"Single-transit candidate: flat-bottomed 9 h, 0.47% dip at BTJD 3621.00 with a quiet background and smooth centroids; ~8.4 Earth radii (could be an EB). Not on ExoFOP or in any catalog checked"
+350520028,,"Weak single-transit candidate (S/N 9.6): 9 h, 0.31% dip at BTJD 1400.16 between momentum dumps. Not on ExoFOP or in any catalog checked"
+441739040,blend of a known nearby signal,"Periodic signal is light from TESS EB TIC 441739153 (MNIC V122, P=3.211 d, 106"" away); the single 1% dip is probably from the same system"
