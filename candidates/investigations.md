@@ -304,3 +304,16 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
 - 350520028: Tmag 11.6, 1.05 Rsun. 9 h, 3100 ppm dip at BTJD 1400.16 (S/N 9.6). Weak.
 - 357517171: dip no deeper than the star's variability. Rejected.
 - None of the three is on ExoFOP or in the catalogs checked.
+
+## TIC 55525184, 229760394 and 260604550 (2026-12-04)
+
+- 55525184: Tmag 12.6, 0.90 Rsun, in the southern continuous viewing zone. P = 11.5729 d, 683 ppm,
+  ~2.6 Earth radii if on target, 46 transits across 2 years, both halves of the data agree (703 vs 665 ppm),
+  odd/even consistent, no secondary. Field is crowded but every neighbour within 90" is at least 3.5 mag
+  fainter. diffcen over 43 sectors (21 detect it): dimming 4.0" from the target (1.3 sigma, within the
+  2-3" floor), null test 1.5"; 10.8 sigma from the G=16.6 star at 28". Not on ExoFOP or in any catalog
+  checked. Good candidate.
+- 229760394: single 4.7 ppt, 4 h dip at BTJD 1917.09 (sector 22). Frame-by-frame pixels show a bright source
+  moving across the cutout, (0,0) -> (7,3) pixels over 0.2 d, passing ~3 px from the target during the dip.
+  The dip is the background estimate being pulled up by the passing moving object (an asteroid). Rejected.
+- 260604550: flux step at the same time as a centroid jump (pointing). Rejected.
