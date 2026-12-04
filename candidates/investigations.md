@@ -393,3 +393,12 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   ephemeris shows the same ~5" offset (crowding bias), so the location is not constrained well enough: the G = 17.4
   star at 12.6" is excluded at only 3 sigma and would need an ~8% eclipse. Not the nearby EB TIC 55478376
   (different period). Possible blend (unresolved).
+
+## TIC 142148431: blend from a known eclipsing binary with a wrong catalog period (2026-12-04)
+
+- 1064 ppm every 19.195 d (S/N 25.9) with a 22 sigma centroid shift. diffcen: dimming 12.5" southeast of the target
+  (3.5 sigma; null 1.9"), pointing at Gaia DR3 5261998325366025984 (G = 15.7, 42" away, just outside the
+  diffcen box). Aperture photometry at that star: 2.0% eclipses at P = 19.195 d (224 sigma), odd/even equal, no
+  secondary at phase 0.5. At the target: only 369 ppm. VSX lists that star as an eclipsing binary ("E") with
+  P = 0.99288 d, but there is no signal at that period, so the VSX period appears to be wrong; TESS gives 19.195 d
+  (or a multiple). Not a planet candidate.
