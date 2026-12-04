@@ -353,3 +353,19 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   checked. Good candidate.
 - 233060086: single "dip" at BTJD 1980.12 in a noisy stretch with many low outliers, background spikes and a deeper
   dip-like feature 1.6 d later. Rejected (data quality).
+
+## TIC 149600256, 230112049 and 220398364 (2026-12-04)
+
+- 149600256: Tmag 11.9, 1.13 Rsun. P = 11.501 d, 592 ppm, ~3.0 Earth radii if on target, 49 transits, 7 of 9
+  blocks, odd/even 640 vs 541 +- 55 ppm. diffcen (42 sectors): dimming 0.8" from the target (0.3 sigma; null
+  3.3"), >20 sigma from the G = 15.5-16.7 neighbours at ~48". The only closer sources are G = 20.3 (9.7") and
+  20.9 (17"), too faint to make this depth. Gaia RUWE 1.08. Not on ExoFOP or in any catalog. Good candidate.
+- 230112049: Tmag 12.1, 1.12 Rsun, northern continuous viewing zone. P = 37.041 d, 740 ppm, 6 h, ~3.3 Earth
+  radii, 20 transits, 5 of 6 blocks. diffcen: dimming +7.4" east (2.8 sigma), but the light centroid is
+  itself biased +2.4" east, Gaia has no other source within 20", and the only bright neighbour (G = 12.2,
+  75") is excluded at 27 sigma. A source below Gaia's limit cannot make a 740 ppm dip on a G = 12.5 star, so
+  the dimming is on the target and the offset is systematic. RUWE 1.03. Not on ExoFOP or in any catalog.
+  Candidate.
+- 220398364: P = 18.356 d, 974 ppm, weak (3 of 5 blocks). Dimming at (+2.7, -6.7)" +- 2.7", between the
+  target and a G = 18.9 star 10.5" south (about 1 sigma from it); that star would need an ~18% eclipse,
+  which is easy for an eclipsing binary. Possible blend (unresolved).
