@@ -205,7 +205,7 @@ shift (14 sigma, implying ~9") still argues for a nearby source.
 ## TIC 219892238: likely uncatalogued eclipsing binary (2026-12-04)
 
 - Tmag 11.9, 0.92 Rsun, Gaia DR3 1633848753887304704 (RUWE 1.14, parallax 3.43 mas), northern CVZ.
-- 4.9% deep, 6 h eclipses every 34.4959 d (T0 = BTJD 1694.5 region; 29 eclipses), S/N ~1000. Odd = even
+- 4.9% deep, 6 h eclipses every 34.4959 d (T0 = BTJD 1684.786; 29 eclipses), S/N ~1000. Odd = even
   (45,114 vs 44,867 +- 66 ppm); no secondary at phase 0.5 (< 100 ppm). Long ingress/egress.
 - Difference images: on the target (0.9" +- 0.7").
 - Rp/R* ~ 0.22, i.e. ~2 Jupiter radii: too large for a planet on a 34-day orbit; most likely a low-mass
