@@ -369,3 +369,14 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
 - 220398364: P = 18.356 d, 974 ppm, weak (3 of 5 blocks). Dimming at (+2.7, -6.7)" +- 2.7", between the
   target and a G = 18.9 star 10.5" south (about 1 sigma from it); that star would need an ~18% eclipse,
   which is easy for an eclipsing binary. Possible blend (unresolved).
+
+## TIC 140658639: long-period eclipsing binary (2026-12-04)
+
+- The flagged signal is a single 3.1%, ~13 h eclipse at BTJD 2152.06 (Tmag 11.3, 1.34 Rsun; ~22 Earth radii
+  if a transit, too large for a planet). The full light curve (BTJD 1325-3206) has three more eclipses, each
+  9-10% deep, at BTJD 1601.19, 2330.69 and 3060.06, spaced 729.50 and 729.37 d. Data coverage rules out
+  P = 729.44/n for n >= 3 (each predicts eclipses at times with data and no dip), leaving P = 729.44 d
+  (secondary at phase 0.755, eccentric) or 364.72 d (secondary at phase 0.510). The secondary was seen only
+  once, so the two cannot be separated from TESS alone. No centroid shift in either eclipse. Not in VSX, the
+  Gaia DR3 EB catalog or the TESS EB catalog. Not a planet candidate, but an uncatalogued long-period
+  eclipsing binary worth noting.
