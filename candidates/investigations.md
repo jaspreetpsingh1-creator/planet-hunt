@@ -124,3 +124,17 @@ known source TIC 229738803. Uncertainty is estimated from random halves of the s
 - **Catalogs:** VSX has an RR Lyrae (RRab, P = 0.589 d) 16" away; it cannot produce 13.9 d box dips.
   Nothing on ExoFOP; no TOI, CTOI, known planet or TESS EB nearby.
 - **Status:** second good candidate.
+
+## TIC 309616710: candidate, not found in any catalog (2026-12-04)
+
+- Tmag 11.6, Teff 5330 K, 0.86 Rsun, 0.92 Msun, 218 pc; contamination ratio 0.007 (isolated).
+- **Signal:** P = 21.68741 d, T0 = BTJD 1374.871, depth 660 ppm, duration 4.05 h, S/N 16.3,
+  31 transits, significant in 4 of 4 observing blocks. Rp ~ 2.4 Earth radii.
+- Box-shaped; odd and even depths agree; no secondary; per-transit depths consistent.
+  A central transit for this star at this period would last 4.5 h; 4.05 h observed.
+- **Location:** SPOC centroid shift 1.8 sigma (0.06 px). Stacked difference imaging (42 sectors):
+  dimming centroid (-0.2", +1.0"); all six random half-samples within 2.5". The only Gaia star
+  within 35" (G = 19.3 at 7") would need a 48% eclipse.
+- **Prior work:** nothing on ExoFOP; not in TOI, CTOI, confirmed planets, TESS EBs, VSX, Gaia DR3
+  variability or EB catalogs, DIAmante or Olmschenk+ 2021.
+- **Status:** one of the strongest candidates so far.
