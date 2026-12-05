@@ -465,3 +465,10 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   pointing at a G = 16.85 star 41" away (just outside the diffcen box). Aperture photometry at that star: the dip at
   61 sigma (0.56% in a single pixel, diluted by the brighter target's wings), odd/even equal, possible secondary at
   phase 0.5 (292 +- 86 ppm). At the target: 211 ppm. Blend from an uncatalogued eclipsing binary.
+
+## TIC 229786159 (2026-12-05)
+
+- P = 12.4619 d, 819 ppm, ~4.4 Earth radii if on target, weak (S/N 11.4, 3 of 4 blocks), odd/even consistent. diffcen
+  (43 sectors, only 20 detect it, median box S/N 2.8): dimming 5.8" north of the target (1.9 sigma; Dec error 4.1").
+  The G = 18.1 star 22" north and the G = 18.4 star 28" north are excluded at only 3.4 and 4.0 sigma; either would
+  need an ~10% eclipse. Target RUWE 1.9. Not on ExoFOP. Possible blend (unresolved).
