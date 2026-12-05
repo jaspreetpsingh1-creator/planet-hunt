@@ -481,3 +481,27 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
 - 141682338: P = 36.535 d, 1245 ppm, but the per-transit depths split into two groups: about half the 12 transits are
   ~0 ppm and the rest 2000-3600 ppm. A transit repeats with the same depth, so this is several unrelated dips that
   line up at this period. Rejected.
+
+## Final sweep: passing signals without a hand check (2026-12-05)
+
+When the search finished, 12 passing signals had no hand-check entry (they passed before the hand-check file
+existed). Three were already tied to known neighbours by the catalog cross-check (278825347: CTOI 278825345.01;
+350518980: TESS EB TIC 350518984; 272086857: TESS EB TIC 272086869). The rest:
+
+- **141423461: long-period candidate.** Three flat-bottomed transits of equal depth (1.25-1.31%, 8-9 h) at BTJD
+  1428.26, 2107.62 and 2277.45. The gaps (679.36 and 169.83 d, ratio 4.00) give P = 169.84 d / n, and every n >= 2
+  predicts transits at times with data and no dip, so P = 169.84 d. diffcen (3 sectors with a detection, box S/N
+  12): dimming 0.8" from the target; the G = 16.5 star at 17.7" is excluded at 36 sigma, and the G = 18.5 star at 3.9"
+  (excluded at 6.4 sigma) is too faint to make a 1.3% dip in any case. No secondary at phase 0.5 (154 +- 106 ppm).
+  Gaia RUWE 0.88, not on ExoFOP, not in VSX or the EB catalogs. With the TIC radius (1.62 Rsun) the companion is
+  ~19 Earth radii (1.7 Jupiter radii): large for a giant planet on a 170 d orbit, so a low-mass star is just as
+  plausible. The expected central duration is ~15 h vs 8-9 h observed (impact parameter ~0.8). Radial velocities would
+  decide. Interesting either way: a long-period transiting companion not in any catalog.
+- 258829000: P = 37.0256 d, 1680 ppm, only ~2.5 h long where a central transit would last ~8 h (grazing). Dimming 4.2"
+  from the target (1.7 sigma), but the G = 18.4 star 6.4" away is only 2.6 sigma from that position and would need an
+  ~44% eclipse. Possible blend (unresolved).
+- 258826987: 3.5% V-shaped eclipse every 14.117 d (S/N 213), ~25 Earth radii. Likely uncatalogued eclipsing binary.
+- 141680417: weak single-transit candidate. Box-shaped 4.6 ppt, ~3 h dip at BTJD 1539.20 in a quiet stretch, no
+  centroid shift, away from momentum dumps (S/N 9.7). Not on ExoFOP.
+- 149388641 (scattered light), 230116875 (the star is a catalogued pulsator; weak V-shaped dip as the background
+  rises) and 243278327 (bright star with several similar dips): rejected.
