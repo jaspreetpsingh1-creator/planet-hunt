@@ -416,3 +416,10 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   suggests; an eclipsing binary is possible. Odd/even 1753 vs 1529 +- 108 ppm (1.5 sigma). Candidate with caveat.
 - 233161762: 2% V-shaped eclipse lasting ~2 h every 25.6575 d (S/N 244), on the target (0.8"), Gaia RUWE 8.9.
   Likely an uncatalogued eclipsing binary (grazing); no secondary at phase 0.5.
+
+## TIC 233197893 (2026-12-05)
+
+- 5% V-shaped eclipse lasting ~2 h every 5.8013 d (S/N 347, 70 eclipses, odd/even equal, no secondary at phase 0.5)
+  on a Tmag 12.8, 1.10 Rsun K star. The implied ~23 Earth radii (~2 Jupiter radii) and V shape mean an eclipsing
+  binary. Centroid shift is negligible relative to the depth, so it is on the target. VSX lists the star only as a
+  rotational variable ("ROT"); not in the Gaia DR3 or TESS EB catalogs. Likely uncatalogued EB.
