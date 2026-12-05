@@ -402,3 +402,17 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   secondary at phase 0.5. At the target: only 369 ppm. VSX lists that star as an eclipsing binary ("E") with
   P = 0.99288 d, but there is no signal at that period, so the VSX period appears to be wrong; TESS gives 19.195 d
   (or a multiple). Not a planet candidate.
+
+## TIC 29778632, 229451673 and 233161762 (2026-12-05)
+
+- 29778632: Tmag 11.7, 1.37 Rsun, near the southern continuous viewing zone. P = 25.6297 d, 833 ppm, 6 h, ~4.3 Earth
+  radii if on target, 32 transits in all 5 blocks (S/N 25.0), odd/even 825 vs 842 +- 46 ppm, no secondary. diffcen
+  (44 sectors; 30 of 42 with a transit detect it): dimming 0.7" from the target (0.3 sigma; null 1.4"). The only
+  Gaia star brighter than G = 18.5 within 70" is 5 mag fainter at 61" and is excluded at 37 sigma. RUWE 0.82. Not on
+  ExoFOP or in any catalog. Strong candidate.
+- 229451673: Tmag 11.6, F star (6680 K, 1.41 Rsun). P = 29.3573 d, 1632 ppm, ~6.2 Earth radii, 18 transits in all 5
+  blocks. Dimming 0.9" from the target (0.5 sigma), neighbours excluded at 15-25 sigma, RUWE 1.03. But the transit
+  lasts only ~2.5 h where a central one would last ~6 h, so it is grazing and the object may be larger than the depth
+  suggests; an eclipsing binary is possible. Odd/even 1753 vs 1529 +- 108 ppm (1.5 sigma). Candidate with caveat.
+- 233161762: 2% V-shaped eclipse lasting ~2 h every 25.6575 d (S/N 244), on the target (0.8"), Gaia RUWE 8.9.
+  Likely an uncatalogued eclipsing binary (grazing); no secondary at phase 0.5.
