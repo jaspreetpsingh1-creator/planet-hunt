@@ -431,3 +431,16 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   transit of this star (~5 h), so the impact parameter is probably high. diffcen (42 sectors; 24 of 41 with a transit
   detect it): dimming 0.4" from the target (0.1 sigma; null 2.0"); all neighbours (G = 16.9-18.3 at 39-50") excluded
   at >14 sigma. RUWE 0.88. Not on ExoFOP or in any catalog. Candidate.
+
+## TIC 350518980, 353872746 and 349406467 (2026-12-05)
+
+- 350518980: identified automatically as light from the known TESS EB TIC 350518984 (same 23.92 d period, 68").
+- 353872746: Tmag 11.1, F star (6240 K, 1.70 Rsun), northern sky. P = 12.1768 d, 620 ppm, 2.6 h, ~4.6 Earth radii,
+  73 transits in all 4 blocks (S/N 25.2), odd/even 630 vs 612 +- 36 ppm, no secondary. diffcen (42 sectors; 28 of 42
+  detect it): dimming 6.6" west at only 1.8 sigma; Gaia has no other source within 20", and the nearest neighbour
+  (G = 17.3 at 31", itself RUWE 7.1) is excluded at 6.9 sigma, so the dimming is on the target. Target RUWE 2.45:
+  a companion is possible and would dilute the depth. Not on ExoFOP or in any catalog. Candidate.
+- 349406467: Tmag 12.3, 1.25 Rsun. P = 30.7934 d, 2323 ppm, ~6.6 Earth radii, 13 transits in all 3 blocks. Dimming
+  0.7" from the target (0.6 sigma), G = 15.7 star at 16" excluded at 16.5 sigma; RUWE 1.27. Only ~1.5 h long where a
+  central transit would last ~6.5 h: strongly grazing, so the object may be larger than the depth implies (possibly an
+  eclipsing binary). Candidate with caveat.
