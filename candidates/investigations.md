@@ -472,3 +472,12 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   (43 sectors, only 20 detect it, median box S/N 2.8): dimming 5.8" north of the target (1.9 sigma; Dec error 4.1").
   The G = 18.1 star 22" north and the G = 18.4 star 28" north are excluded at only 3.4 and 4.0 sigma; either would
   need an ~10% eclipse. Target RUWE 1.9. Not on ExoFOP. Possible blend (unresolved).
+
+## TIC 229761179 and TIC 141682338 (2026-12-05)
+
+- 229761179: single "dip" at BTJD 1980.11, in the same noisy stretch (same sky region and time) as TIC 233060086,
+  rejected earlier: scattered low points, background spikes and a deeper dip-like feature 1.6 d later. Shared
+  systematic in that sector. Rejected.
+- 141682338: P = 36.535 d, 1245 ppm, but the per-transit depths split into two groups: about half the 12 transits are
+  ~0 ppm and the rest 2000-3600 ppm. A transit repeats with the same depth, so this is several unrelated dips that
+  line up at this period. Rejected.
