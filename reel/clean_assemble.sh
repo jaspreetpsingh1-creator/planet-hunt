@@ -8,4 +8,5 @@ ffmpeg -v error -y -framerate 30 -i frames/transit/f_%04d.png -i $C/CleanCurve.m
   -filter_complex "[0:v][1:v]overlay=0:0:shortest=1" $ENC $O/2_transit_with_curve.mp4
 ffmpeg -v error -y -i $C/CleanDips.mp4 $ENC $O/3_real_dips_TIC141423461.mp4
 ffmpeg -v error -y -framerate 30 -i frames/planet/f_%04d.png -vf scale=1080:1920:flags=lanczos $ENC $O/4_planet_impression.mp4
+ffmpeg -v error -y -framerate 30 -i frames/tess/f_%04d.png -vf scale=1080:1920:flags=lanczos $ENC $O/5_tess_in_space.mp4
 for f in $O/*.mp4; do echo "$f $(ffprobe -v error -show_entries format=duration -of csv=p=0 $f)s"; done
