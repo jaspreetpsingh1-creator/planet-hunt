@@ -7,8 +7,10 @@ Stars not finished here are picked up by the cloud at the end, so it is safe to 
 
 From the repository root (Windows, macOS or Linux, Python 3.11+):
     python -m pip install -r requirements.txt
-    python scripts/local_worker.py run [--workers 8] [--hours H]
-    python scripts/local_worker.py push        # send results so far (run it any time, as often as you like)
+    python scripts/local_worker.py run [--workers 8] [--hours H] [--push-every 5]
+        searches the shard and pushes results automatically every 5 minutes, plus once more at the end
+        (also when stopped with Ctrl+C)
+    python scripts/local_worker.py push        # send results by hand (optional)
 """
 from __future__ import annotations
 
@@ -30,14 +32,40 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=ROOT, check=check, text=True, capture_output=True)
 
 
-def run(workers: int, hours: float | None) -> None:
+def run(workers: int, hours: float | None, push_every: float) -> None:
     import os
+    import threading
     os.chdir(ROOT)  # the pipeline uses paths relative to the repository root
     from planethunt import run as runner
     args = ["--targets", str(SHARD), "--workers", str(workers)]
     if hours:
         args += ["--hours", str(hours)]
-    runner.main(args)
+    stop = threading.Event()
+
+    def safe_push():
+        try:
+            push()
+        except Exception as e:  # noqa: BLE001  (network hiccup etc.: keep searching, try again next time)
+            print(f"push failed, will retry: {e}", flush=True)
+
+    def pusher():
+        while not stop.wait(push_every * 60):
+            safe_push()
+
+    t = None
+    if push_every > 0:
+        print(f"results will be pushed automatically every {push_every:g} min", flush=True)
+        t = threading.Thread(target=pusher, daemon=True)
+        t.start()
+    try:
+        runner.main(args)
+    finally:
+        stop.set()
+        if t:
+            t.join(timeout=120)
+        if push_every > 0:
+            print("final push...", flush=True)
+            safe_push()
 
 
 def push() -> None:
@@ -84,9 +112,11 @@ if __name__ == "__main__":
     r = sub.add_parser("run")
     r.add_argument("--workers", type=int, default=8)
     r.add_argument("--hours", type=float, default=None)
+    r.add_argument("--push-every", type=float, default=5.0,
+                   help="minutes between automatic pushes of results (0 = off; default 5)")
     sub.add_parser("push")
     a = ap.parse_args()
     if a.cmd == "run":
-        run(a.workers, a.hours)
+        run(a.workers, a.hours, a.push_every)
     else:
         push()

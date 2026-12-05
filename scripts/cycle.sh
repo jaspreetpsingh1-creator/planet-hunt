@@ -1,6 +1,7 @@
 #!/bin/sh
 # Refresh vetting, catalog cross-check, plots and tracker data from whatever has been searched so far.
 set -e
+sh scripts/merge_local.sh
 python -m planethunt.vet
 python -m planethunt.crosscheck > /dev/null
 rm -f candidates/plots/*.png
