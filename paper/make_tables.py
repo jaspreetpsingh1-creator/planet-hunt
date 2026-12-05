@@ -35,3 +35,25 @@ for tic, t0, d, dur, rp, note in singles:
 (ROOT / "paper/table_single.tex").write_text("\n".join(rows) + "\n")
 print(open(ROOT / "paper/table_periodic.tex").read())
 print(open(ROOT / "paper/table_single.tex").read())
+
+# ---- machine-readable supplementary material (cited in the Data Availability section) ----
+SUP = ROOT / "paper" / "supplementary"; SUP.mkdir(exist_ok=True)
+prows = []
+for tic, f in fit.drop(index=[t for t in DROP if t in fit.index]).sort_values("P").iterrows():
+    s = tg.loc[tic]
+    prows.append(dict(tic=tic, ra_deg=round(s.ra, 5), dec_deg=round(s.dec, 5), tmag=s.Tmag, teff_k=round(s.Teff), rstar_rsun=s.rad,
+                      period_d=f.P, period_err_d=f.P_err, t0_btjd=f.t0, depth_ppm=f.depth_ppm, t14_h=f.T14_h,
+                      rp_rearth=f.rp_re, rp_rs=f.rp_rs, b=f.b, a_rs=f.a_rs,
+                      n_transits=int(per.loc[tic, "n_transits_seen"]) if tic in per.index else 0,
+                      snr=f.snr, dchi2_rho=f.dchi2_tic_density, notes=NOTES.get(tic, "")))
+pd.DataFrame(prows).to_csv(SUP / "table3_periodic_candidates.csv", index=False)
+pd.DataFrame([dict(tic=tic, ra_deg=round(tg.loc[tic].ra, 5), dec_deg=round(tg.loc[tic].dec, 5), tmag=tg.loc[tic].Tmag,
+                   teff_k=round(tg.loc[tic].Teff), rstar_rsun=tg.loc[tic].rad,
+                   transit_times_btjd=t0.replace("\\newline", "").replace(",", ";").replace(" ", ""), depth_percent=d,
+                   duration_h=dur.replace("--", "-"), rp_rearth=rp.replace("$\\approx ", "~").replace("$", "").replace("--", "-"),
+                   notes=note.replace("$P = 169.84$\\,d", "P = 169.84 d"))
+              for tic, t0, d, dur, rp, note in singles]).to_csv(SUP / "table4_single_transit_candidates.csv", index=False)
+import shutil
+shutil.copy(ROOT / "candidates/manual_vetting.csv", SUP / "manual_vetting_outcomes.csv")
+shutil.copy(ROOT / "candidates/literature_check.csv", SUP / "literature_check.csv")
+print("supplementary files written to", SUP)
