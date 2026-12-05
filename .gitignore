@@ -13,3 +13,5 @@ paper/*.bbl
 paper/*.blg
 paper/*.out
 paper/figures/*.png
+*.egg-info/
+reel/frames/

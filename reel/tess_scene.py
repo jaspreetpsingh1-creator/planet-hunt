@@ -206,7 +206,9 @@ sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
 sc.cycles.samples = int(os.environ.get("SAMPLES", 24)); sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 8
 sc.cycles.sample_clamp_indirect = 2.0
-sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
+RX, RY = map(int, os.environ.get("RES", "1080x1920").split("x"))  # e.g. RES=2000x800 for a wide still
+sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = RX, RY, PCT
+cd.shift_x = float(os.environ.get("SHIFTX", 0))  # move the subject sideways in the frame
 sc.render.fps = 30; sc.frame_start, sc.frame_end = F0, F1
 sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
 sc.render.image_settings.file_format = "PNG"; sc.render.filepath = OUT

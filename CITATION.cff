@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use these candidates or this code, please cite the paper."
+title: "planet-hunt: a search of TESS full-frame-image light curves near the ecliptic poles"
+authors:
+  - family-names: Singh
+    given-names: Jaspreet
+license: MIT
+keywords: [exoplanets, TESS, transit search, planet candidates]
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Singh
+      given-names: Jaspreet
+  title: "Twenty-five uncatalogued transiting planet candidates from a search of 42 661 dwarf stars near the TESS continuous viewing zones"
+  year: 2026
+  status: preprint
