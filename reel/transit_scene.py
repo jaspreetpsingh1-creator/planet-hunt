@@ -123,7 +123,7 @@ cam.location = (0.06, -11.4, 0.0); cam.keyframe_insert("location", frame=300)   
 
 # --- render + compositor glow -----------------------------------------------
 r = sc.render
-sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 24; sc.cycles.use_denoising = False
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; import os; sc.cycles.samples = int(os.environ.get("SAMPLES", 24)); sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 0
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1080, 1920, PCT
 r.fps = 30; sc.frame_start, sc.frame_end = F0, F1
