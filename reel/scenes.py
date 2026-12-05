@@ -37,19 +37,9 @@ class Intro(Scene):
         self.play(FadeOut(g1, shift=UP * 0.4), run_time=0.5)
         self.play(FadeIn(c, shift=UP * 0.2), run_time=0.5)
         self.play(LaggedStart(FadeIn(d, scale=0.9), FadeIn(e, scale=0.9), lag_ratio=0.3), run_time=1.0)
-        self.wait(1.0)
+        self.wait(1.8)
 
-        f = T("...and wrote a paper about them", 40, WHITE)
-        page = ImageMobject("data/paper_p1-1.png").set_height(9.2)
-        page.add(SurroundingRectangle(page, buff=0, color="#444444", stroke_width=2))
-        self.play(g2.animate.scale(0.55).to_edge(UP, buff=1.0), run_time=0.7)
-        f.next_to(g2, DOWN, buff=0.45)
-        page.next_to(f, DOWN, buff=0.5)
-        self.play(FadeIn(f, shift=UP * 0.2), run_time=0.6)
-        self.play(FadeIn(page, shift=UP * 1.2), run_time=1.0)
-        self.play(page.animate.shift(UP * 0.25).scale(1.03), run_time=2.2, rate_func=linear)
-        self.wait(0.3)
-        self.play(FadeOut(Group(g2, f, page)), run_time=0.5)
+        self.play(FadeOut(g2, shift=UP * 0.4), run_time=0.5)
 
 
 class Funnel(Scene):
