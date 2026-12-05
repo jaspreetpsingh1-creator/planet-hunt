@@ -505,3 +505,62 @@ existed). Three were already tied to known neighbours by the catalog cross-check
   centroid shift, away from momentum dumps (S/N 9.7). Not on ExoFOP.
 - 149388641 (scattered light), 230116875 (the star is a catalogued pulsator; weak V-shaped dip as the background
   rises) and 243278327 (bright star with several similar dips): rejected.
+
+## Publication check and closer look at the candidates (2026-12-05)
+
+### Has any candidate been published? No.
+
+Every one of the 27 candidates (22 periodic, 5 single-transit) was checked (`scripts/litcheck.py`,
+results in `candidates/literature_check.csv`):
+
+- NASA Exoplanet Archive: confirmed planets and TOIs by TIC, plus anything within 30". **None.**
+- ExoFOP-TESS: TOIs, community TOIs (CTOIs), observing notes. **None.**
+- VizieR, within 10": DIAmante (Montalto+ 2020), human-vetted candidates (Olmschenk+ 2021), the TOI catalogue
+  (Guerrero+ 2021), QLP faint-star TOIs (Kunimoto+ 2022), a TCE table, DTARPS, TESS Triple-9, Sector 6 TCE vetting,
+  TRICERATOPS, the TESS EB catalogue (Prsa+ 2022), Gaia DR3 EBs, VSX. Only two hits, both in VSX: 199632879 and
+  38760164 are listed as rotational variables (Gaia DR3 automated classification, 0.02 mag): spotted stars, not a
+  transit or planet publication.
+- Salinas et al. 2025, MNRAS 538, 2031 ("Exoplanet transit candidate identification in TESS full-frame images via
+  a transformer-based algorithm", sectors 1-26, 204 candidates; candidate tables from the arXiv source,
+  2502.07542): **none of our 27, none of our 42,661 targets, nearest candidate 56' from any of ours.**
+- Hawthorn et al. 2024, MNRAS 528, 1841 ("TESS duotransit candidates from the Southern Ecliptic Hemisphere",
+  arXiv 2310.17268, ~100 TICs in the paper): **no overlap** (their stars have few sectors; ours are near the poles).
+- Web search of each TIC number: no page mentions any of them.
+- SIMBAD could not be reached from the cloud machine (not checked).
+
+So nothing is marked "already published". Caveat: a star can still appear in a paper's table under a Gaia or 2MASS
+name, or in a catalogue not on this list.
+
+### Transit fits (`scripts/closer_look.py`, results in `candidates/closer_look.csv`, plots in `candidates/closer_look/`)
+
+Limb-darkened transit model (circular orbit), fitted to the light curve re-detrended with the transits masked,
+smeared over each sector's own cadence (30 min in sectors 1-26, 10 min later). Stellar density from the fit vs
+the TIC density, as a chi2 penalty for forcing the TIC density (Δχ², > ~9 is a real mismatch); odd/even depths with
+the shape fixed; a secondary eclipse at phase 0.5 and at any phase.
+
+Strongest (flat-bottomed, density consistent with the TIC star, odd/even < 2 sigma, no secondary, S/N >= 15):
+
+| TIC | P (d) | Rp (Re) | b | S/N | density fit / TIC (g/cc) | Δχ² |
+|---|---|---|---|---|---|---|
+| 38680704 | 26.1703 | 3.1 | 0.50 | 18 | 0.59 / 0.60 | 0.9 |
+| 149600256 | 11.5007 | 2.9 | 0.12 | 16 | 0.99 / 1.05 | 1.0 |
+| 230112049 | 37.0416 | 3.6 | 0.13 | 17 | 1.23 / 1.10 | 0.5 |
+| 350584067 | 11.2228 | 4.1 | 0.83 | 15 | 0.54 / 0.45 | 0.9 |
+| 309616710 | 21.6876 | 2.7 | 0.84 | 18 | 0.32 / 2.06 | 0.7 |
+| 350861890 | 16.5699 | 2.7 | 0.85 | 19 | 0.32 / 2.35 | 1.7 |
+| 30194759 | 13.9472 | 3.2 | 0.74 | 19 | 1.39 / 2.69 | 0.3 |
+| 29778632 | 25.6296 | 5.2 | 0.89 | 30 | 0.06 / 0.56 | 6.1 |
+
+(For high-b fits the density is poorly constrained, which is why the fitted value can differ while Δχ² stays small.)
+
+Weaker but consistent (S/N 10-14): 55525184, 350143656, 229688275, 140969122, 140969780, 373596086, 235685318.
+
+Flags:
+- **349522732: downgraded to possible blend.** Transit far too long for the star (Δχ² = 89; fitted density
+  0.45 vs 1.42 g/cc). With Gaia RUWE 2.8 this points to the dip being on a larger unresolved companion star.
+- **349406467: downgraded to likely EB.** V-shaped grazing eclipse (b ~1.2), size unconstrained, inconsistent with
+  the TIC density (Δχ² = 36).
+- 229451673 and 375056681: grazing (b 0.94-0.99, no flat bottom), so the companion could be much larger than the
+  depth suggests (fits give 10-12 Re). Kept as candidates, low priority.
+- 353872746 (Δχ² = 15), 142145170 (11) and 199632879 (10): transit duration somewhat off for the TIC star
+  (an eccentric orbit or a wrong TIC radius can do this). Kept, noted.
