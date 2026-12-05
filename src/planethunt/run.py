@@ -63,6 +63,8 @@ def main(argv=None):
                     help="target table (default: the full list); e.g. candidates/local_shard.csv on a second computer")
     ap.add_argument("--skip", default=None,
                     help="CSV with a tic column: targets being searched elsewhere (on another computer)")
+    ap.add_argument("--reverse", action="store_true",
+                    help="work from the end of the list (to share a list with a computer working from the start)")
     a = ap.parse_args(argv)
     tg = pd.read_csv(a.targets)
     if a.max:
@@ -76,6 +78,8 @@ def main(argv=None):
                 done.add(int(p.stem))
     failed = set(pd.read_csv(FAILED)["tic"]) if FAILED.exists() else set()
     todo = tg[~tg["tic"].isin(done | failed)]
+    if a.reverse:
+        todo = todo.iloc[::-1]
     print(f"targets {len(tg)}, done {len(done)}, failed {len(failed)}, todo {len(todo)}", flush=True)
     t0 = time.time()
     n_ok = n_fail = 0
