@@ -1,0 +1,340 @@
+\documentclass[fleqn,usenatbib]{mnras}
+
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+
+\newcommand{\tess}{\textit{TESS}}
+\newcommand{\re}{\mathrm{R}_\oplus}
+\newcommand{\rsun}{\mathrm{R}_\odot}
+
+\title[Uncatalogued TESS transit candidates near the ecliptic poles]{Twenty-five uncatalogued transiting planet candidates from a search of 42\,661 dwarf stars near the \tess\ continuous viewing zones}
+
+\author[J. Singh]{Jaspreet Singh$^{1}$\\
+$^{1}$Independent researcher}
+
+\date{Preprint, 2026 December 5}
+\pubyear{2026}
+
+\begin{document}
+\label{firstpage}
+\pagerange{\pageref{firstpage}--\pageref{lastpage}}
+\maketitle
+
+\begin{abstract}
+Stars near the ecliptic poles have been observed by the \textit{Transiting Exoplanet Survey Satellite} (\tess) for dozens of sectors, giving multi-year baselines that are well suited to finding small and long-period transiting planets. We present an independent search of the \tess\ Science Processing Operations Center (TESS-SPOC) full-frame-image light curves of 42\,661 dwarf stars ($7 \le T \le 13.5$) that lie within $12\degr$ of an ecliptic pole, have at least 12 sectors of data (median 29) and were not already listed as \tess\ Objects of Interest (TOIs), community TOIs, confirmed planet hosts or \tess\ eclipsing binaries. We search each light curve for single transit-like events and for periodic signals (1--40\,d) with a box-least-squares search that requires a signal to be recovered in independent observing seasons. Population-level filters remove spacecraft systematics shared by many stars, and automated light-curve diagnostics, visual inspection, difference-image centroids, catalogue cross-matching and limb-darkened transit fits remove eclipsing binaries, blends and systematics. Of 3\,549 strong signals, 25 stars survive as candidates: 20 periodic candidates with $P = 11$--$37$\,d and radii of $2.4$--$5.2\,\re$ (two further grazing candidates may be larger), and five single-transit candidates, including TIC~141423461, which shows three flat-bottomed 1.3 per cent transits that fix its period at 169.84\,d. None of the 25 appear in the NASA Exoplanet Archive, ExoFOP-TESS, twelve published \tess\ candidate, eclipsing-binary and variable-star catalogues, or two recent full-frame-image candidate searches. Injection--recovery tests indicate that the search recovers $\sim$70 per cent of periodic signals from planets smaller than $4\,\re$ and $\gtrsim$90 per cent of those larger than $5\,\re$. All candidates require follow-up observations before any can be considered a planet.
+\end{abstract}
+
+\begin{keywords}
+planets and satellites: detection -- techniques: photometric -- methods: data analysis -- catalogues
+\end{keywords}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+The \textit{Transiting Exoplanet Survey Satellite} \citep[\tess;][]{Ricker2015} observes the sky in $24\degr \times 96\degr$ sectors for about 27\,d each. Because the sectors overlap near the ecliptic poles, stars in and around the two continuous viewing zones are observed for a large fraction of each year in which \tess\ points at their hemisphere, and many have now been observed in more than 30 sectors across several years. These long, dense light curves are where \tess\ is most sensitive to small planets, whose individual transits are too shallow to see, and to planets on orbits of tens to hundreds of days, which transit only a few times \citep{Sullivan2015,Barclay2018,Villanueva2019}.
+
+The \tess\ mission's own pipelines search the full-frame images (FFIs) for transits, and the resulting candidates are released as \tess\ Objects of Interest \citep[TOIs;][]{Guerrero2021}. Independent searches of the FFIs have added many candidates that the mission pipelines did not flag, using box-least-squares \citep{Montalto2020,Cacciapuoti2022,Melton2024}, neural networks \citep{Yu2019,Olmschenk2021,Tey2023,Salinas2025}, citizen science \citep{Eisner2021} and dedicated searches for faint stars \citep{Kunimoto2022} and for planets that transit once per year of observations \citep{Hawthorn2024}. Each search makes different choices of target stars, detrending, detection thresholds and vetting, so each recovers a somewhat different set of signals.
+
+In this paper we describe an independent, end-to-end search of the TESS-SPOC FFI light curves \citep{Caldwell2020} of dwarf stars near the ecliptic poles that are not already known to host a TOI, community TOI (CTOI), confirmed planet or eclipsing binary. We aim for a short list of signals that survive conservative vetting, rather than a long list of possible candidates. Section~\ref{sec:data} describes the data and target selection, Section~\ref{sec:search} the transit search, Section~\ref{sec:vetting} the vetting, Section~\ref{sec:fits} the transit modelling, and Section~\ref{sec:injection} the injection--recovery tests. We present the candidates in Section~\ref{sec:results}, check them against the literature in Section~\ref{sec:literature}, and discuss their limitations and follow-up in Section~\ref{sec:discussion}.
+
+%=====================================================================
+\section{Data and target selection}
+\label{sec:data}
+%=====================================================================
+
+\subsection{Light curves}
+
+We use the TESS-SPOC FFI light curves \citep{Caldwell2020}, produced by the Science Processing Operations Center \citep{Jenkins2016} for up to $\sim$160\,000 stars per sector, from Sectors 1 to 86. We use the pre-search data conditioning simple aperture photometry (PDCSAP) flux and discard cadences with any of the standard bad-data quality flags set (including attitude tweaks, safe modes, coarse pointing and momentum dumps), recording the times of reaction-wheel momentum dumps separately. The FFI cadence is 30\,min in Sectors 1--26, 10\,min in Sectors 27--55 and 200\,s from Sector 56; we bin all data to a cadence of at least 10\,min. For each cadence we also keep the background flux and the flux-weighted centroid in both detector directions, which are used in vetting. Times are given as BTJD $=$ BJD$_\mathrm{TDB} - 2457000$.
+
+\subsection{Target selection}
+
+The target selection is summarised in Table~\ref{tab:funnel}. From the TESS-SPOC per-sector target lists we count the sectors in which each of 4\,044\,338 stars has a light curve. We keep the 80\,228 stars that are within $12\degr$ of an ecliptic pole (absolute ecliptic latitude $\ge 78\degr$) and have light curves in at least 12 sectors. We then remove every star listed as a TOI (including false positives), a CTOI, a confirmed planet host in the NASA Exoplanet Archive \citep{Akeson2013} or a \tess\ eclipsing binary \citep{Prsa2022}, using catalogues retrieved on 2026 December 3 (8\,175 TOIs, 5\,139 CTOIs, 6\,473 confirmed planets and 4\,584 eclipsing binaries), leaving 79\,233 stars.
+
+From the \tess\ Input Catalog \citep[TIC v8.2;][]{Stassun2019,Paegert2021} we keep stars classified as dwarfs with $7 \le T \le 13.5$ (brighter stars saturate in the FFIs), $3000 \le T_\mathrm{eff} \le 6800$\,K, $0.15 \le R_\star \le 1.8\,\rsun$, $\log g \ge 4.0$ and a contamination ratio below 0.5, where a small planet's transit would be detectable. The final sample contains 42\,661 stars, 22\,395 near the northern and 20\,266 near the southern ecliptic pole, with a median of 29 sectors (range 12--43), median $T = 11.95$, median $T_\mathrm{eff} = 5890$\,K and median $R_\star = 1.18\,\rsun$. We searched every star in the sample; no light curve failed to process.
+
+\begin{table}
+\centering
+\caption{Target selection and candidate yield.}
+\label{tab:funnel}
+\begin{tabular}{lr}
+\toprule
+Step & Number \\
+\midrule
+Stars with TESS-SPOC FFI light curves (Sectors 1--86) & 4\,044\,338 \\
+Within $12\degr$ of an ecliptic pole, $\ge 12$ sectors & 80\,228 \\
+Not a TOI, CTOI, planet host or \tess\ EB & 79\,233 \\
+Dwarfs, $7 \le T \le 13.5$ (searched) & 42\,661 \\
+\midrule
+Strong signals (Section~\ref{sec:stagea}) & 3\,549 \\
+Passing automated light-curve vetting (signals / stars) & 61 / 58 \\
+Candidates after manual vetting and transit fits (stars) & 25 \\
+\quad periodic & 20 \\
+\quad single-transit & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Transit search}
+\label{sec:search}
+%=====================================================================
+
+\subsection{Detrending}
+\label{sec:detrend}
+
+We split each light curve into segments at gaps longer than 0.5\,d and divide each segment by a running median with a window of 1.5\,d \citep[cf.][]{Hippke2019}. This removes stellar variability and slow instrumental trends on time-scales longer than about a day while preserving transits of up to $\sim$13\,h. We discard the first and last 0.25\,d of each segment, where the running median is one-sided, and clip points more than $5\sigma$ above the median to remove flares and cosmic rays. The noise of each sector is estimated as $1.4826$ times the median absolute deviation (MAD) of its residuals, and a local noise estimate is computed in a 1-d window.
+
+\subsection{Single transit-like events}
+
+To find individual transits, we slide box filters with durations of 1, 1.5, 2.5, 4, 6, 9 and 13\,h along the light curve and compute the inverse-variance-weighted depth and its signal-to-noise ratio (S/N) using the local noise. Because correlated noise inflates these S/N values, we divide each S/N series by its own robust scatter. We require that at least 60 per cent of the expected cadences inside the box have data, and skip boxes within 0.4\,d of a data gap, where scattered light and thermal settling often produce spurious dips \citep[see also][]{Osborn2016}. For each star we keep up to 15 non-overlapping events with S/N $\ge 7$. A dip must also be significant when its depth is measured with medians rather than means, so that one or two outlying points cannot create an event.
+
+\subsection{Periodic signals}
+
+For the periodic search we bin the residuals to 30\,min and split the light curve into observing blocks at gaps longer than 30\,d, keeping blocks at least 20\,d long. Each block is searched separately with the box-least-squares (BLS) algorithm \citep{Kovacs2002} as implemented in \textsc{astropy} \citep{Astropy2013,Astropy2018,Astropy2022}, over periods from 1\,d to the smaller of 40\,d and half the block length, with trial durations of 1.5--9\,h. The longest trial duration is capped at 1.5 times the duration of a central transit for a 40\,d orbit around the star (but not less than 2.5\,h). We use the BLS S/N as the periodogram, subtract a running median and convert it to a signal detection efficiency (SDE). The three strongest peaks of each block are collected; the four strongest are then refined on all of the data over $\pm 1$ per cent in period, and the one with the highest S/N is kept. We also record how many blocks independently found the same period (SDE $\ge 6$, allowing factor-of-two aliases), the number of transits with data, and the BLS depths of odd and even transits and at phase 0.5.
+
+As an end-to-end check, the pipeline recovers the known planet TOI-700\,c ($P = 16.051$\,d) from the same data products.
+
+\subsection{Strong signals}
+\label{sec:stagea}
+
+The search returned 42\,673 periodic signals (the best BLS signal of every star, including a few neighbouring stars searched during vetting) and 6\,794 single events. We keep as \emph{strong} the single events with S/N $\ge 9$ (and median-based S/N $\ge 6.75$) and the periodic signals with SDE $\ge 9$, S/N $\ge 10$ and at least three transits with data. At this stage we also remove population-level systematics:
+\begin{itemize}
+\item \emph{Shared epochs.} A single event is rejected if three or more other stars show an event within $\pm 0.15$\,d and this is unlikely ($p < 10^{-3}$) given the local rate of events within $\pm 10$\,d. Such clusters are caused by spacecraft events, such as momentum dumps and scattered light, that affect many stars at once.
+\item \emph{Shared periods.} A periodic signal is rejected if its period matches (to 0.3 per cent) that of at least 5 other stars, or of 1 per cent of all stars, whichever is greater.
+\end{itemize}
+Single events that fall on a transit of a strong periodic signal of the same star are merged into it. This leaves 3\,549 strong signals (2\,834 periodic and 715 single).
+
+%=====================================================================
+\section{Vetting}
+\label{sec:vetting}
+%=====================================================================
+
+\subsection{Automated light-curve diagnostics}
+\label{sec:autovet}
+
+For every strong signal we compute a set of diagnostics from the light curve, similar in spirit to those used for \textit{Kepler} and \tess\ candidates \citep{Thompson2018,Twicken2018,Kostov2019}, and flag the signal if any of them fails. A signal is flagged if:
+\begin{itemize}
+\item the in-transit flux-weighted centroid shifts by more than $5\sigma$, with an implied source offset of more than half a pixel ($\sim$10\arcsec);
+\item the background jumps by more than $5\sigma$, rises by more than a factor of 2 (scattered light), or changes by more than 25 per cent during a single event;
+\item fewer than 4 points are in transit, or fewer than 60 per cent of in-transit points are below half the depth;
+\item a momentum dump occurs during, or within 0.05\,d of, at least half of the transits (within 0.3\,d for a single event), or the transits fall at a data edge;
+\item for single events, an abrupt, lasting step in the centroid (a pointing jump) occurs during the dip, a brightening of comparable amplitude occurs within a day (a moving object or flare), or the dip is no deeper than four times the local variability on the same time-scale;
+\item the star has four or more strong single events (systematics or variability), or three or more other stars dip at the same time;
+\item the odd and even transit depths differ by more than $3\sigma$;
+\item a secondary eclipse is detected at phase 0.5 (BLS, $>3\sigma$) or anywhere between phases 0.15 and 0.85 ($>7\sigma$ and deeper than 5 per cent of the primary);
+\item a star within $0.2\degr$ shows the same period;
+\item the folded out-of-transit light curve shows a significant wave rather than a flat baseline (amplitude $>0.4$ times the depth at $>6\sigma$);
+\item the transit is not detected at $3\sigma$ in at least two observing blocks on its own, or a single transit contributes more than half of the total depth;
+\item the duration is more than 2.5 times that of a central transit across the star (periodic), or implies an orbital period shorter than 2\,d (single);
+\item the implied companion radius, $R_\mathrm{p} = R_\star\sqrt{\delta}$, exceeds $25\,\re$.
+\end{itemize}
+The most common reasons for rejection were secondary eclipses (2\,145 signals), sinusoidal variability (1\,714), dips made by a few outlying points (1\,602) and durations too long for the star (1\,485). Only 61 signals on 58 stars pass all of the tests.
+
+\subsection{Visual inspection and pixel-level checks}
+\label{sec:manual}
+
+We inspected all 61 surviving signals by eye, using the light curve, the background, the centroids and the times of momentum dumps. To find where each dip comes from, we downloaded $11 \times 11$ pixel cutouts of the FFIs with TESSCut \citep{Brasseur2019} for every sector of each candidate. In each sector we form the mean difference image between out-of-transit and in-transit frames \citep{Bryson2013,Twicken2018}. We then measure, in a $3 \times 3$ pixel box around the target, the offset between the flux-weighted centroid of the difference image (where the light is lost) and that of the out-of-transit image (where the light is). We combine sectors with the median and estimate the uncertainty as $1.25\,\mathrm{MAD}/\sqrt{N}$. We run the same measurement on a shifted ephemeris as a null test, which shows a systematic floor of about 2--3\arcsec. For every Gaia DR3 \citep{Gaia2016,Gaia2023} neighbour within 63\arcsec\ (3 pixels), we compute the eclipse depth it would need to produce the observed dip and test whether the measured position excludes it. The Gaia renormalised unit weight error \citep[RUWE;][]{Lindegren2021} flags possible unresolved companions, which would dilute the transit depth.
+
+These checks traced two signals to previously uncatalogued eclipsing binaries 41\arcsec\ and 54\arcsec\ from the targets, identified five as light from a known nearby variable or candidate with the same period, and left six as possible blends that the TESS pixels cannot resolve (one of them after the transit fits of Section~\ref{sec:fits}). Eight signals have depths, durations or V shapes that point to a stellar companion rather than a planet (including one downgraded after the transit fits of Section~\ref{sec:fits}), and 12 were rejected as residual systematics (scattered light, pointing jumps, an asteroid crossing the aperture) or stellar variability (Table~\ref{tab:verdicts}).
+
+\begin{table}
+\centering
+\caption{Outcome of manual vetting for the 58 stars whose signals passed the automated diagnostics.}
+\label{tab:verdicts}
+\begin{tabular}{lr}
+\toprule
+Outcome & Stars \\
+\midrule
+Candidate & 25 \\
+Large companion: likely uncatalogued eclipsing binary & 8 \\
+Possible blend (unresolved in TESS pixels) & 6 \\
+Light from a known nearby variable or candidate & 5 \\
+Uncatalogued eclipsing binary nearby (identified) & 2 \\
+Rejected: systematics or stellar variability & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Catalogue cross-matching}
+\label{sec:crossmatch}
+
+For each surviving signal we searched for TOIs, CTOIs, confirmed planets and \tess\ eclipsing binaries within 2.5\arcmin\ (a known signal from a neighbour can leak into the target's aperture, since one TESS pixel is 21\arcsec), checking whether any of them has the same period. We also searched for variable stars within 2\arcmin\ in the International Variable Star Index \citep[VSX;][]{Watson2006} via VizieR \citep{Ochsenbein2000}, which includes the Gaia DR3 variability classifications \citep{Eyer2023}.
+
+%=====================================================================
+\section{Transit modelling}
+\label{sec:fits}
+%=====================================================================
+
+We fit each periodic candidate with a limb-darkened transit model \citep{MandelAgol2002}, computed by numerically integrating a quadratic limb-darkening law over the occulted part of the stellar disc. Limb-darkening coefficients are interpolated from the trends of \citet{Claret2017} for dwarfs in the \tess\ band at the star's TIC effective temperature. For the fit we re-detrend the light curve with the transits masked, so that the running median does not reduce the depth, and use data within three transit durations of each transit. The model is integrated over each sector's own exposure time (30, 10 or 200\,s binned to 10\,min) with nine sub-samples per cadence \citep{Kipping2010}; neglecting the 30-min cadence of the early sectors would otherwise bias the fits towards high impact parameters. We assume a circular orbit and fit the mid-transit time, period, radius ratio $R_\mathrm{p}/R_\star$, impact parameter $b$ and scaled semi-major axis $a/R_\star$ by least squares from several starting points.
+
+The fitted $a/R_\star$ and period give the stellar density, $\rho_\star = 3\pi (a/R_\star)^3 / (G P^2)$ \citep{Seager2003}, which we compare with the density implied by the TIC mass and radius. Because $b$ and $a/R_\star$ are strongly correlated for shallow transits, we quantify the agreement by refitting with $a/R_\star$ fixed at the TIC value and computing the increase in $\chi^2$, $\Delta\chi^2_\rho$. A large value means that the transit has the wrong duration for the star \citep{Winn2010}. That would happen if the dip comes from a different (blended) star, if the orbit is eccentric, or if the TIC radius is wrong. From the fit we also measure odd and even depths with the transit shape fixed, and search for a secondary eclipse at all phases.
+
+Two signals failed this test. TIC~349522732 ($P = 8.82$\,d) has a transit far too long for its star ($\Delta\chi^2_\rho = 89$; fitted density 0.45\,g\,cm$^{-3}$ against 1.42\,g\,cm$^{-3}$ from the TIC), and its Gaia RUWE of 2.8 suggests an unresolved companion. We therefore classify it as a possible blend. TIC~349406467 ($P = 30.79$\,d) is a V-shaped grazing eclipse ($b \approx 1.2$) that is inconsistent with the TIC density ($\Delta\chi^2_\rho = 36$), and is classified as a likely eclipsing binary.
+
+%=====================================================================
+\section{Search sensitivity}
+\label{sec:injection}
+%=====================================================================
+
+To measure the completeness of the search, we injected synthetic transits into the real light curves of searched stars and repeated the search with the same detection thresholds (Section~\ref{sec:stagea}). The transits are trapezoids with depth $(R_\mathrm{p}/R_\star)^2$, a duration set by the star's density and a random impact parameter. We injected 120 periodic signals into 73 stars, with periods of 1.1--37\,d, and 200 single transits into 87 stars, with orbital periods of 20--400\,d. Fig.~\ref{fig:injection} shows the fraction recovered as a function of injected radius. Periodic signals are recovered at $\sim$70 per cent for $1$--$4\,\re$ and at $\ge 88$ per cent above $4\,\re$. Single transits are recovered at 0, 32 and 67 per cent for $1$--$2$, $2$--$3$ and $3$--$4\,\re$, and at $\approx 90$ per cent or more above $4\,\re$. These numbers measure the detection step only; the vetting of Section~\ref{sec:vetting} reduces the completeness further by an amount we have not measured. The samples are small, and the uncertainties shown are binomial.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/injection.pdf}
+\caption{Fraction of injected transits recovered by the search, as a function of injected planet radius, for periodic signals (circles) and single transits (squares). Error bars are binomial.}
+\label{fig:injection}
+\end{figure}
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+%=====================================================================
+
+\subsection{Periodic candidates}
+
+Twenty periodic candidates survive all of the tests. Their properties are listed in Table~\ref{tab:periodic} and shown in Fig.~\ref{fig:rp}; the eight strongest are shown in Fig.~\ref{fig:folds}. They have periods of 11.2--37.0\,d and, with the TIC stellar radii, radii of $2.4$--$5.2\,\re$, apart from two grazing candidates (TIC~375056681 and TIC~229451673) whose sizes are poorly constrained by the fits ($\sim$10--12\,$\re$) and may be considerably larger than the transit depth alone suggests. Most are therefore in the size range of sub-Neptunes and Neptunes, on orbits longer than those of most TOIs.
+
+We consider the following eight candidates the strongest. Each has a flat-bottomed transit with S/N $\ge 15$ that is detected in independent observing seasons, a fitted stellar density consistent with the TIC star ($\Delta\chi^2_\rho \le 6$), odd and even depths that agree within $2\sigma$, no secondary eclipse, and a difference-image centroid consistent with the target:
+\begin{itemize}
+\item TIC~38680704 ($P = 26.170$\,d, $3.0\,\re$, 31 transits);
+\item TIC~149600256 ($P = 11.501$\,d, $2.9\,\re$, 49 transits);
+\item TIC~230112049 ($P = 37.042$\,d, $3.6\,\re$, 20 transits);
+\item TIC~350584067 ($P = 11.223$\,d, $4.1\,\re$, 54 transits);
+\item TIC~309616710 ($P = 21.688$\,d, $2.7\,\re$, 31 transits);
+\item TIC~350861890 ($P = 16.570$\,d, $2.6\,\re$, 37 transits);
+\item TIC~30194759 ($P = 13.947$\,d, $3.2\,\re$, 26 transits);
+\item TIC~29778632 ($P = 25.630$\,d, $5.2\,\re$, 32 transits).
+\end{itemize}
+For TIC~30194759, a faint ($G = 18.8$) star 2.9\arcsec\ away cannot be excluded as the source, although it would need a 51 per cent deep eclipse. For TIC~230112049 the difference-image centroid is offset by 7.4\arcsec\ ($2.8\sigma$), but there is no Gaia source within 20\arcsec\ other than the target, and the only bright neighbour (75\arcsec) is excluded at $27\sigma$. We attribute the offset to systematics.
+
+The remaining periodic candidates are weaker or have caveats (Table~\ref{tab:periodic}). Three (TIC~140969122, TIC~140969780 and TIC~373596086) lie in crowded fields towards the Large Magellanic Cloud, where faint stars a few arcseconds away cannot be excluded as the source. For TIC~353872746, TIC~142145170 and TIC~199632879 the transit duration is somewhat inconsistent with the TIC star ($\Delta\chi^2_\rho = 10$--$15$), which can be caused by an eccentric orbit or an inaccurate stellar radius. TIC~353872746 also has Gaia RUWE 2.45. TIC~199632879 is a spotted, rotating star in the Gaia DR3 variability catalogue.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/folds.pdf}
+\caption{Phase-folded TESS light curves of the eight strongest periodic candidates. Grey points are individual (binned to $\ge 10$\,min) measurements, black points are averages in 20--30\,min bins with their standard errors, and the blue line is the best-fitting limb-darkened transit model.}
+\label{fig:folds}
+\end{figure*}
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/radius_period.pdf}
+\caption{Radii and orbital periods of the candidates. Open circles are grazing candidates ($b > 0.9$), whose radii are poorly constrained. The square is the three-transit candidate TIC~141423461. Radii assume the TIC stellar radius and no dilution from unresolved companions.}
+\label{fig:rp}
+\end{figure}
+
+\subsection{Single-transit and long-period candidates}
+
+Five stars show transit-like events that are not part of a periodic signal within 40\,d (Table~\ref{tab:single}).
+
+TIC~141423461 is the most notable. It shows three flat-bottomed transits of equal depth (1.25--1.31 per cent) and duration (8--9\,h) at BTJD 1428.26, 2107.62 and 2277.45 (Fig.~\ref{fig:long}). The intervals of 679.36\,d and 169.83\,d have a ratio of 4.00, so the period is 169.84\,d or an integer fraction of it. Every fraction $169.84/n$ with $n \ge 2$ predicts transits at times when \tess\ was observing and no dip is seen, so the period is 169.84\,d. The difference images place the dimming 0.8\arcsec\ from the target and exclude the $G = 16.5$ star 17.7\arcsec\ away at $36\sigma$; the $G = 18.5$ star 3.9\arcsec\ away is too faint to produce a 1.3 per cent dip. There is no secondary eclipse and the Gaia RUWE is 0.88. With the TIC radius ($1.62\,\rsun$), the companion's radius is $\approx 19$--$20\,\re$ ($\approx 1.7\,R_\mathrm{J}$). That is large for a giant planet on a 170-d orbit, so a low-mass star is also plausible, and radial-velocity observations are needed to tell the two apart. The observed duration is shorter than the $\sim$15\,h expected for a central transit, implying an impact parameter of $\sim$0.8.
+
+TIC~38760164 shows one flat-bottomed 1.5 per cent dip lasting 5\,h, implying a giant-planet-sized companion ($\approx 10\,\re$); the star is a spotted rotator. TIC~229760291 shows a single 0.67 per cent, 4-h dip that is somewhat V-shaped, so an eclipsing binary is possible. TIC~141680417 and TIC~350520028 are weaker events (S/N 9.7 and 9.6).
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/tic141423461.pdf}
+\caption{The three transits of TIC~141423461. The first was observed at 30-min cadence, the others at 10\,min. Together they fix the period at 169.84\,d.}
+\label{fig:long}
+\end{figure*}
+
+%=====================================================================
+\section{Comparison with the literature}
+\label{sec:literature}
+%=====================================================================
+
+The target selection excludes stars that were already TOIs, CTOIs, confirmed planet hosts or \tess\ eclipsing binaries in December 2026. To check whether any candidate has been reported elsewhere, we searched for each of the 25 candidate stars in the following sources.
+\begin{enumerate}
+\item The NASA Exoplanet Archive \citep{Akeson2013} confirmed-planet and TOI tables, by TIC identifier and within 30\arcsec.
+\item ExoFOP-TESS \citep{ExoFOP}, for TOIs, CTOIs and observing notes.
+\item Twelve catalogues in VizieR, within 10\arcsec: the DIAmante \citep{Montalto2020}, DTARPS-S \citep{Melton2024} and TESS Triple-9 \citep{Cacciapuoti2022} candidate lists; the neural-network candidate lists of \citet{Olmschenk2021}, \citet{Yu2019} and \citet{Tey2023}; the TOI catalogue of \citet{Guerrero2021}, the faint-star TOIs of \citet{Kunimoto2022} and the TRICERATOPS predictions of \citet{Giacalone2021}; and the \tess\ eclipsing-binary catalogue \citep{Prsa2022}, the Gaia DR3 eclipsing binaries \citep{Eyer2023} and VSX \citep{Watson2006}.
+\item The candidate tables of two recent FFI searches that overlap our sky region: the transformer-based search of Sectors 1--26 by \citet{Salinas2025}, with 214 candidates, and the duotransit search of the southern ecliptic hemisphere by \citet{Hawthorn2024}.
+\item A web search for each TIC identifier.
+\end{enumerate}
+
+None of the 25 candidates appears in any of these sources as a planet, planet candidate or eclipsing binary. The only matches are two entries in VSX, which classify TIC~199632879 and TIC~38760164 as rotational variables (Gaia DR3 automated classification, amplitude 0.02\,mag). None of the candidates of \citet{Salinas2025} is in our target list, and the closest is 56\arcmin\ from any of our candidates. The stars of \citet{Hawthorn2024} were chosen to have few sectors of data and do not overlap our sample.
+
+Two limitations of this check should be noted. We could not query the SIMBAD database \citep{Wenger2000} from our computing environment, so we may have missed papers indexed there. A star may also appear in a published table under a different identifier (for example a Gaia or 2MASS designation) in a catalogue that is not on our list.
+
+%=====================================================================
+\section{Discussion}
+\label{sec:discussion}
+%=====================================================================
+
+\subsection{Reliability}
+
+The candidates are photometric detections only, and astrophysical false positives (background or bound eclipsing binaries diluted by the target's light, and grazing stellar eclipses) are common among transit candidates of this size and period \citep{Fressin2013}. The TESS pixels are 21\arcsec\ across, and our difference-image centroids have a systematic floor of 2--3\arcsec, so blends with stars closer than a few arcseconds cannot be excluded. Several candidates have such neighbours (Section~\ref{sec:results}), and TIC~353872746 has an elevated Gaia RUWE. We have not computed formal false-positive probabilities \citep[e.g.][]{Giacalone2021}. The planetary radii assume the TIC stellar radii and no dilution. An unresolved companion star would make the true radii larger, and for the grazing candidates the radius is poorly constrained.
+
+Our vetting is deliberately conservative: of 3\,549 strong signals, only 25 stars survive. Some real planets were certainly rejected, for example because their host stars vary, or because a transit happened to fall near a momentum dump or a data gap. Conversely, the 1.5-d detrending window may weaken transits longer than about 12\,h, so our search is less sensitive to long-duration transits of larger stars.
+
+\subsection{Follow-up}
+
+The candidates orbit stars with $T = 10.8$--$12.7$, which are within reach of ground-based photometry and of radial-velocity instruments for the larger companions. The most useful next steps are:
+\begin{enumerate}
+\item high-resolution imaging to search for close companions;
+\item seeing-limited ground-based photometry of a predicted transit to confirm that the event is on target, which is possible for the deeper ($\gtrsim 1000$\,ppm) candidates;
+\item reconnaissance spectroscopy to refine the stellar parameters and identify spectroscopic binaries;
+\item for TIC~141423461, radial velocities to measure the companion's mass, since its next transits can be predicted from the 169.84-d ephemeris.
+\end{enumerate}
+Submitting the candidates as CTOIs would make them available to the \tess\ Follow-up Observing Program.
+
+%=====================================================================
+\section{Conclusions}
+%=====================================================================
+
+We have searched the TESS-SPOC FFI light curves of 42\,661 dwarf stars near the ecliptic poles that were not already known to host a TOI, CTOI, confirmed planet or eclipsing binary. The search combined single-event and season-by-season BLS detection with population-level systematics filters, automated light-curve diagnostics, visual inspection, difference-image centroids and transit fits with a stellar-density test, and found 25 stars with transit-like signals that are not in any catalogue or paper we checked. Twenty are periodic candidates, mostly of 2.4--5.2\,$\re$ with periods of 11--37\,d. Five show single transits, including TIC~141423461, whose three transits fix a 169.84-d period for a companion of about $1.7\,R_\mathrm{J}$. These are candidates, not confirmed planets, and each requires the follow-up observations described above.
+
+\section*{Acknowledgements}
+
+This paper includes data collected by the \tess\ mission, which are publicly available from the Mikulski Archive for Space Telescopes (MAST). Funding for the \tess\ mission is provided by the NASA Science Mission Directorate. We acknowledge the use of public \tess\ data from pipelines at the \tess\ Science Office and at the \tess\ Science Processing Operations Center. This research has made use of the NASA Exoplanet Archive and the Exoplanet Follow-up Observation Program (ExoFOP; DOI: 10.26134/ExoFOP3) website, which are operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program. This work has made use of data from the European Space Agency (ESA) mission \textit{Gaia} (\url{https://www.cosmos.esa.int/gaia}), processed by the \textit{Gaia} Data Processing and Analysis Consortium (DPAC, \url{https://www.cosmos.esa.int/web/gaia/dpac/consortium}). Funding for the DPAC has been provided by national institutions, in particular the institutions participating in the \textit{Gaia} Multilateral Agreement. This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France, and of the International Variable Star Index (VSX) database, operated at AAVSO, Cambridge, Massachusetts, USA. This work made use of \textsc{astropy} \citep{Astropy2013,Astropy2018,Astropy2022}, \textsc{astroquery} \citep{Ginsburg2019}, \textsc{numpy} \citep{Harris2020}, \textsc{scipy} \citep{Virtanen2020}, \textsc{pandas} \citep{McKinney2010}, \textsc{matplotlib} \citep{Hunter2007} and \textsc{astrocut} \citep{Brasseur2019}. The analysis code was developed with the assistance of Claude, an AI model by Anthropic; the author is responsible for the analysis and its conclusions.
+
+\section*{Data Availability}
+
+The TESS-SPOC light curves and FFI cutouts are publicly available from MAST. The tables of candidates, vetting results, literature checks and transit fits, and the analysis code, are available from the author on reasonable request.
+
+\bibliographystyle{mnras}
+\bibliography{references}
+
+\begin{table*}
+\centering
+\caption{Periodic candidates, ordered by period. $T_0$ is a mid-transit time (BTJD), $\delta$ the fitted transit depth, $T_{14}$ the total duration, $N_\mathrm{tr}$ the number of transits with data, and $\Delta\chi^2_\rho$ the increase in $\chi^2$ when the stellar density is fixed at the TIC value (Section~\ref{sec:fits}). Radii assume the TIC stellar radius. Period uncertainties (in the last digits, in parentheses) are formal least-squares values. Notes: g -- grazing ($b > 0.9$), radius poorly constrained; d -- duration inconsistent with the TIC star ($\Delta\chi^2_\rho \ge 10$) or very short; r -- Gaia RUWE $> 1.4$; c -- crowded field, faint neighbours within a few arcsec not excluded; n -- a faint neighbour 2.9\arcsec\ away not excluded; v -- catalogued rotational variable; u -- source position not measured.}
+\label{tab:periodic}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{rrrrrrlrrrrrrrrl}
+\toprule
+TIC & RA & Dec & $T$ & $T_\mathrm{eff}$ & $R_\star$ & \multicolumn{1}{c}{$P$} & $T_0$ & $\delta$ & $T_{14}$ & $R_\mathrm{p}$ & $b$ & $N_\mathrm{tr}$ & S/N & $\Delta\chi^2_\rho$ & Notes \\
+ & (deg) & (deg) & (mag) & (K) & ($\rsun$) & \multicolumn{1}{c}{(d)} & (BTJD) & (ppm) & (h) & ($\re$) & & & & & \\
+\midrule
+\csname @@input\endcsname table_periodic.tex 
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}
+\centering
+\caption{Single-transit and long-period candidates. $\delta$ is the observed depth, and $R_\mathrm{p}$ assumes the TIC stellar radius.}
+\label{tab:single}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr>{\raggedright\arraybackslash}p{2.9cm}rrr>{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+TIC & RA & Dec & $T$ & $T_\mathrm{eff}$ & $R_\star$ & Transit times & $\delta$ & Duration & $R_\mathrm{p}$ & Notes \\
+ & (deg) & (deg) & (mag) & (K) & ($\rsun$) & (BTJD) & (per cent) & (h) & ($\re$) & \\
+\midrule
+\csname @@input\endcsname table_single.tex 
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\bsp
+\label{lastpage}
+\end{document}
