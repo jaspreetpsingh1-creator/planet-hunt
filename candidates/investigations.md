@@ -453,3 +453,15 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   last ~5.5 h, so it is grazing and the companion is larger than that, too large for a non-inflated warm Jupiter at
   25 d. Most likely a low-mass star (uncatalogued eclipsing binary). An eccentric orbit or a hidden secondary
   elsewhere in phase cannot be ruled out from this alone.
+
+## TIC 375056681 and TIC 271890281 (2026-12-05)
+
+- 375056681: Tmag 12.2, F star (6760 K, 1.38 Rsun). P = 23.8438 d, 2499 ppm, 2.6 h, ~7.5 Earth radii (sub-Saturn to
+  Saturn size) if on target, 23 transits in all 3 blocks (S/N 28.7), odd/even 2524 vs 2468 +- 116 ppm, no secondary.
+  diffcen (44 sectors; 31 of 40 detect it): dimming 1.3" from the target (1.0 sigma; null 2.9"); the G = 15.7 star at
+  29" and the star at 36" are excluded at 20 and 33 sigma. RUWE 1.18. The transit is shorter than a central one
+  (~5.5 h), so the impact parameter is high. Not on ExoFOP or in any catalog. Candidate.
+- 271890281: P = 12.2779 d, 490 ppm. diffcen puts the dimming 13.3" north-east of the target (3.8 sigma; null 1.9"),
+  pointing at a G = 16.85 star 41" away (just outside the diffcen box). Aperture photometry at that star: the dip at
+  61 sigma (0.56% in a single pixel, diluted by the brighter target's wings), odd/even equal, possible secondary at
+  phase 0.5 (292 +- 86 ppm). At the target: 211 ppm. Blend from an uncatalogued eclipsing binary.
