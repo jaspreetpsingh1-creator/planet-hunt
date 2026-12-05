@@ -423,3 +423,11 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   on a Tmag 12.8, 1.10 Rsun K star. The implied ~23 Earth radii (~2 Jupiter radii) and V shape mean an eclipsing
   binary. Centroid shift is negligible relative to the depth, so it is on the target. VSX lists the star only as a
   rotational variable ("ROT"); not in the Gaia DR3 or TESS EB catalogs. Likely uncatalogued EB.
+
+## TIC 350584067 (2026-12-05)
+
+- Tmag 11.4, F star (6200 K, 1.55 Rsun). P = 11.2227 d, 493 ppm, 2.6 h, ~3.8 Earth radii if on target, 54 transits in
+  all 5 blocks (S/N 14.3), odd/even 499 vs 488 +- 48 ppm, no secondary. The duration is a bit short for a central
+  transit of this star (~5 h), so the impact parameter is probably high. diffcen (42 sectors; 24 of 41 with a transit
+  detect it): dimming 0.4" from the target (0.1 sigma; null 2.0"); all neighbours (G = 16.9-18.3 at 39-50") excluded
+  at >14 sigma. RUWE 0.88. Not on ExoFOP or in any catalog. Candidate.
