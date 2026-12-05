@@ -2,7 +2,7 @@
 # Restart the search / hourly vetting if they died, wait N seconds (or until a new pass), print status
 heal() {
   if [ ! -f logs/run_done.txt ]; then
-    pgrep -f "planethunt.run" >/dev/null || { nohup python -m planethunt.run --workers 4 >> logs/run_heal.log 2>&1 & echo "restarted run"; }
+    pgrep -f "planethunt.run" >/dev/null || { nohup python -m planethunt.run --workers 4 --skip candidates/local_shard.csv >> logs/run_heal.log 2>&1 & echo "restarted run"; }
     pgrep -f "autocycle.sh" >/dev/null || { nohup sh scripts/autocycle.sh >> logs/autocycle.log 2>&1 & echo "restarted autocycle"; }
   fi
 }

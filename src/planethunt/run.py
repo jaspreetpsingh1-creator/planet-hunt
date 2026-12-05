@@ -59,10 +59,16 @@ def main(argv=None):
     ap.add_argument("--max", type=int, default=None)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--hours", type=float, default=None)
+    ap.add_argument("--targets", default=str(TARGETS),
+                    help="target table (default: the full list); e.g. candidates/local_shard.csv on a second computer")
+    ap.add_argument("--skip", default=None,
+                    help="CSV with a tic column: targets being searched elsewhere (on another computer)")
     a = ap.parse_args(argv)
-    tg = pd.read_csv(TARGETS)
+    tg = pd.read_csv(a.targets)
     if a.max:
         tg = tg.head(a.max)
+    if a.skip and Path(a.skip).exists():
+        tg = tg[~tg["tic"].isin(set(pd.read_csv(a.skip)["tic"]))]
     done = set()
     if search.OUT_DIR.exists():
         for p in search.OUT_DIR.glob("*.json"):

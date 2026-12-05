@@ -25,6 +25,14 @@ from . import lightcurves, search
 CEN_STEP_MAX = 10.0  # known pointing jumps score 11.5, 18.7; single candidates <= 4.7 (2026-12-04)
 VET_CACHE = Path("data/processed/vet_cache.json")
 
+
+def TARGET_SECTORS(_c={}):
+    """tic -> comma-separated sector list, from the target table (cached)."""
+    if not _c:
+        t = pd.read_csv("data/processed/targets.csv", usecols=["tic", "sectors"])
+        _c.update(zip(t["tic"].astype(int), t["sectors"]))
+    return _c
+
 TARGETS = Path("data/processed/targets.csv")
 SIGNALS = Path("data/processed/signals.csv")
 CANDS = Path("candidates/candidates.csv")
@@ -353,6 +361,11 @@ def main(argv=None):
             k = ckey(row)
             if k not in cache:
                 if lc is None:
+                    if not (lightcurves.LC_DIR / f"{int(tic)}.npz").exists():
+                        # searched on another computer: only the search result came back, so fetch it here
+                        secs = TARGET_SECTORS().get(int(tic))
+                        if secs is None or lightcurves.fetch(int(tic), [int(s) for s in str(secs).split(",")]) is None:
+                            continue
                     lc = lightcurves.load(int(tic))
                 res = lc_checks(row, lc)
                 cache[k] = {a: (None if isinstance(b, float) and not np.isfinite(b) else (b.item() if hasattr(b, "item") else b))
