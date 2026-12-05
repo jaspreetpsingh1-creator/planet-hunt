@@ -444,3 +444,12 @@ off-phase dip is 5.3 sigma; the three binaries below come out at 30-50 sigma.
   0.7" from the target (0.6 sigma), G = 15.7 star at 16" excluded at 16.5 sigma; RUWE 1.27. Only ~1.5 h long where a
   central transit would last ~6.5 h: strongly grazing, so the object may be larger than the depth implies (possibly an
   eclipsing binary). Candidate with caveat.
+
+## TIC 332503907 (2026-12-05)
+
+- 2% eclipse every 24.9885 d (S/N 76.5, 11 eclipses in all 7 blocks), odd/even 17006 vs 17907 +- 309 ppm, no
+  secondary at phase 0.5, on the target (negligible centroid shift), Gaia RUWE 1.01, not on ExoFOP. The depth alone
+  implies ~1.6 Jupiter radii on this 1.23 Rsun star, and the eclipse lasts only ~2.5 h where a central transit would
+  last ~5.5 h, so it is grazing and the companion is larger than that, too large for a non-inflated warm Jupiter at
+  25 d. Most likely a low-mass star (uncatalogued eclipsing binary). An eccentric orbit or a hidden secondary
+  elsewhere in phase cannot be ruled out from this alone.
