@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="planet-hunt: 25 uncatalogued transiting-planet candidates from 42,661 stars observed by NASA's TESS" width="100%">
+  <img src="docs/images/banner.jpg" alt="planet-hunt: 23 new transiting-planet candidates from 42,661 stars observed by NASA's TESS" width="100%">
 </p>
 
 <p align="center">
@@ -10,12 +10,12 @@
   <a href="#reproduce-it">Reproduce it</a>
 </p>
 
-An independent, end-to-end search of NASA **TESS** full-frame-image light curves for transiting planets that the mission's own pipelines have not flagged. I searched **42,661 dwarf stars** within 12° of the ecliptic poles, where TESS has watched the same stars for years, and vetted 3,549 strong signals down to **25 uncatalogued candidates**:
+An independent, end-to-end search of NASA **TESS** full-frame-image light curves for transiting planets that the mission's own pipelines have not flagged. I searched **42,661 dwarf stars** within 12° of the ecliptic poles, where TESS has watched the same stars for years, and vetted 3,549 strong signals down to **25 candidates, 23 of them previously unreported**:
 
 - **20 periodic candidates**, mostly sub-Neptunes and Neptunes (2.4–5.2 Earth radii) on 11–37-day orbits;
 - **5 single- and long-period candidates**, including **TIC 141423461**, caught transiting three times with a **169.84-day** period.
 
-None of the 25 appears in the NASA Exoplanet Archive, ExoFOP-TESS or twelve published candidate, eclipsing-binary and variable-star catalogues (checked December 2026).
+Two of the periodic candidates, TIC 199632879 and TIC 229451673, were found independently by the COUNTESS search of the northern continuous viewing zone ([Hotnisky et al. 2026](https://arxiv.org/abs/2606.13789)), published while this search was running. The other 23 do not appear in the NASA Exoplanet Archive, ExoFOP-TESS, twelve published candidate, eclipsing-binary and variable-star catalogues, or three recent full-frame-image searches (checked December 2026).
 
 > [!IMPORTANT]
 > These are **candidates**, not confirmed planets. Each is a photometric signal that passed every test I could run on TESS data alone. Ground-based photometry, high-resolution imaging and spectroscopy are needed to rule out eclipsing binaries and blends before any can be called a planet.
@@ -64,9 +64,9 @@ Radii assume the TIC stellar radius and no light from unresolved companions. For
 | [140969122](https://exofop.ipac.caltech.edu/tess/target.php?id=140969122) | 20.420 | 2.5 | 626 | 11.55 | crowded field (towards the LMC) |
 | [140969780](https://exofop.ipac.caltech.edu/tess/target.php?id=140969780) | 23.321 | 3.3 | 1281 | 12.53 | crowded field (towards the LMC) |
 | [375056681](https://exofop.ipac.caltech.edu/tess/target.php?id=375056681) | 23.844 | 10.4 | 3633 | 12.20 | grazing; size poorly constrained |
-| [199632879](https://exofop.ipac.caltech.edu/tess/target.php?id=199632879) | 25.802 | 3.5 | 1689 | 12.69 | duration off for the star; spotted, rotating star |
+| [199632879](https://exofop.ipac.caltech.edu/tess/target.php?id=199632879) | 25.802 | 3.5 | 1689 | 12.69 | duration off for the star; spotted, rotating star; also found by [COUNTESS](https://arxiv.org/abs/2606.13789) |
 | [373596086](https://exofop.ipac.caltech.edu/tess/target.php?id=373596086) | 29.164 | 2.7 | 622 | 11.52 | crowded field (towards the LMC) |
-| [229451673](https://exofop.ipac.caltech.edu/tess/target.php?id=229451673) | 29.357 | 11.7 | 2294 | 11.56 | grazing; size poorly constrained |
+| [229451673](https://exofop.ipac.caltech.edu/tess/target.php?id=229451673) | 29.357 | 11.7 | 2294 | 11.56 | grazing; size poorly constrained; also found by [COUNTESS](https://arxiv.org/abs/2606.13789) |
 
 Full parameters, including uncertainties, are in [`paper/supplementary/table3_periodic_candidates.csv`](paper/supplementary/table3_periodic_candidates.csv).
 </details>
@@ -113,7 +113,7 @@ flowchart TD
     E --> F["<b>3,549 strong signals</b><br/>after removing systematics shared by many stars"]
     F --> G["61 signals pass automated vetting<br/>(odd/even, secondary eclipse, centroids, shape, ...)"]
     G --> H["Visual inspection, difference imaging,<br/>catalogue checks and transit fits"]
-    H --> I["<b>25 candidates</b><br/>20 periodic + 5 single/long-period"]
+    H --> I["<b>25 candidates</b><br/>20 periodic + 5 single/long-period<br/>23 previously unreported"]
 ```
 
 1. **Detrend** each light curve with a 1.5-day running median, which removes stellar variability but keeps transits up to about 13 hours long.
@@ -177,7 +177,7 @@ A full run downloads light curves for about 42,000 stars from MAST and takes man
 
 ## Paper
 
-J. Singh (2026), *Twenty-five uncatalogued transiting planet candidates from a search of 42 661 dwarf stars near the TESS continuous viewing zones*, preprint. [PDF](paper/paper.pdf) · [citation](CITATION.cff)
+J. Singh (2026), *Twenty-three previously unreported transiting planet candidates from a search of 42 661 dwarf stars near the TESS continuous viewing zones*, preprint. [PDF](paper/paper.pdf) · [citation](CITATION.cff)
 
 ## Acknowledgements
 

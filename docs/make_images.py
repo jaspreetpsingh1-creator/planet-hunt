@@ -17,7 +17,7 @@ def ff(*args):
 im = Image.open(R / "frames/stills/hero_0060.png").convert("RGB")
 d = ImageDraw.Draw(im); W, H = im.size
 d.text((110, 215), "planet-hunt", font=ImageFont.truetype(MONT.format("ExtraBold"), 128), fill="white")
-d.text((116, 385), "25 uncatalogued transiting-planet candidates", font=ImageFont.truetype(MONT.format("SemiBold"), 40), fill="#ffb36b")
+d.text((116, 385), "23 new transiting-planet candidates", font=ImageFont.truetype(MONT.format("SemiBold"), 40), fill="#ffb36b")
 d.text((116, 442), "from 42,661 stars observed by NASA's TESS", font=ImageFont.truetype(MONT.format("Medium"), 35), fill="#c8c8c8")
 d.text((W - 40, H - 34), "Artist's impression of the candidate companion of TIC 141423461",
        font=ImageFont.truetype(MONT.format("Regular"), 22), fill="#8a8a8a", anchor="rd")

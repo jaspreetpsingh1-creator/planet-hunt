@@ -12,4 +12,4 @@
 | `closer_look/` | Transit-fit plots for the periodic candidates |
 | `local_shard.csv` | Block of targets searched on a second computer during the run |
 
-The final list of 25 candidates is in the paper ([`../paper/paper.pdf`](../paper/paper.pdf)) and its supplementary tables ([`../paper/supplementary/`](../paper/supplementary)).
+The final list of 25 candidates (23 previously unreported; TIC 199632879 and TIC 229451673 were also found by [COUNTESS](https://arxiv.org/abs/2606.13789)) is in the paper ([`../paper/paper.pdf`](../paper/paper.pdf)) and its supplementary tables ([`../paper/supplementary/`](../paper/supplementary)).
