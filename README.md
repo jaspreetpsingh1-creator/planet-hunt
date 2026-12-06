@@ -172,8 +172,7 @@ A full run downloads light curves for about 42,000 stars from MAST and takes man
 | [`scripts/`](scripts) | Follow-up tools: transit fits, difference imaging, literature checks, ephemeris |
 | [`candidates/`](candidates) | Search results: all vetted signals, manual-vetting verdicts, investigation notes, diagnostic plots |
 | [`paper/`](paper) | The paper ([PDF](paper/paper.pdf)), its LaTeX source, figures and supplementary tables |
-| [`reel/`](reel) | Blender and Manim scripts for the animations (TESS, transit, artist's impression, data scenes) |
-| [`docs/`](docs) | README images and the script that builds them |
+| [`docs/`](docs) | README images |
 
 ## Paper
 
