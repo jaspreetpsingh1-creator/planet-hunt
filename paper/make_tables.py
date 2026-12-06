@@ -9,7 +9,7 @@ tg = pd.read_csv(ROOT / "data/processed/targets.csv").set_index("tic")
 cand = pd.read_csv(ROOT / "candidates/candidates.csv")
 per = cand[(cand.vet_status == "pass") & (cand.kind == "periodic")].set_index("tic")
 DROP = {349522732, 349406467}
-NOTES = {375056681: "g", 229451673: "g", 235685318: "g,d", 353872746: "d,r", 142145170: "d", 199632879: "d,v",
+NOTES = {375056681: "g", 229451673: "g,p", 235685318: "g,d", 353872746: "d,r", 142145170: "d", 199632879: "d,v,p",
          140969780: "c", 373596086: "c", 140969122: "c", 30194759: "n", 229688275: "u"}
 rows = []
 for tic, f in fit.drop(index=[t for t in DROP if t in fit.index]).sort_values("P").iterrows():
